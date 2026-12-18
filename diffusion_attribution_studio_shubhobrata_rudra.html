@@ -1,0 +1,2165 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="app-schema" content="diffusion-attribution/rate-vector/2">
+<meta name="studio-engine" content="Standalone-JS-ExactPort">
+<title>Diffusion Attribution Studio | Shubhobrata Rudra</title>
+<style>
+:root{--deep:#173e39;--teal:#28665b;--ink:#183a35;--muted:#5c746d;--paper:#f3f4ef;--line:#cbd9cf;--pale:#e7f1e8;--copper:#a55732;--sand:#f8e9dc;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--deep);color:white;padding:21px 3.5%;border-bottom:3px solid #b79b77}
+h1,h2,h3,p{margin:0}
+header h1{font:normal 30px Georgia,serif;letter-spacing:-.5px}
+header p{font-size:12px;color:#c8ded4;margin-top:5px}
+.credit{text-align:right;font:17px Georgia,serif}
+.credit small{display:block;color:#c6ddd2;font:10px Arial,sans-serif;letter-spacing:2px;margin-bottom:5px}
+nav{display:flex;gap:20px;overflow-x:auto;background:white;padding:0 3.5%;border-bottom:1px solid var(--line)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:8px 12px;background:white;border:1px solid #b9cbbf;border-radius:5px;font-size:12px;font-weight:600}
+button:hover{background:#edf4ee}
+button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+nav button{border:0;border-radius:0;background:transparent;padding:16px 2px;white-space:nowrap;color:var(--muted);font-size:13px;border-bottom:3px solid transparent}
+nav button.active{color:var(--teal);border-bottom-color:var(--teal)}
+.primary{background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover{background:var(--deep)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:23px;max-width:1570px;margin:auto;padding:24px 3.5%}
+aside,.card{min-width:0;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 3px #173f3b05}
+aside{padding:17px;align-self:start}
+aside h2{font:normal 25px Georgia,serif}
+section{min-width:0}
+section h1{font:normal 39px Georgia,serif;letter-spacing:-1px;margin:4px 0 8px}
+h3{font:normal 21px Georgia,serif}
+label{display:block;font-size:12px;font-weight:600;margin-top:11px}
+input[type=number],input[type=text],select{width:100%;min-width:0;border:1px solid #b7cbbd;border-radius:4px;background:#fbfcf9;min-height:34px;padding:6px 8px;margin-top:4px}
+input[type=number],input[type=text]{font:13px Consolas,monospace}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--teal)}
+input[type=checkbox]{accent-color:var(--teal)}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:13px}
+.actions button{flex:1;white-space:nowrap}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row label{flex:1;min-width:145px}
+.small{font-size:12px;color:var(--muted)}
+.ref{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--teal)}
+.rule{height:1px;background:var(--line);margin:16px 0}
+.card{padding:16px 18px;margin-bottom:14px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.charts .card{padding:14px 13px 10px;overflow:hidden}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+svg text{font:12px "Segoe UI",Arial,sans-serif;fill:#486761}
+#A,#B{touch-action:none}
+.status{padding:12px 16px;border-radius:6px;background:var(--pale);border:1px solid #c4d8c8;border-left:4px solid var(--teal);margin:12px 0;font-weight:600;overflow-wrap:anywhere}
+.status.bad{background:var(--sand);border-color:#bc8662}
+.status.warn{background:#fff4d8;border-color:#c6a460}
+#message{font-size:12px;min-height:20px;margin:11px 0;color:var(--muted);overflow-wrap:anywhere}
+#message.error{color:#9e4124;font-weight:600}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin-top:9px}
+th,td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #e1e9e1;padding:8px 10px}
+th{width:41%;font-weight:500;color:var(--muted)}
+td{font-family:Consolas,monospace}
+tr:last-child th,tr:last-child td{border-bottom:0}
+footer{border-top:1px solid var(--line);padding:16px 3.5%;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+footer cite{font:italic 14px Georgia,serif}
+@media(max-width:1050px){main{grid-template-columns:225px minmax(0,1fr);gap:15px}.charts{grid-template-columns:1fr}.charts svg{max-height:330px}}
+@media(max-width:720px){main{grid-template-columns:1fr;padding:14px}header h1{font-size:22px}.credit{font-size:13px}nav{gap:12px}section h1{font-size:32px}aside{padding:13px}.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Diffusion Attribution Studio</h1>
+<p>Gaussian identification bounds in cyclic relative measurements</p></div>
+<div class="credit"><small>AUTHOR</small>Shubhobrata Rudra</div>
+</header>
+<nav id="tabs" aria-label="Views"></nav>
+<main>
+<aside>
+<h2>Experiment</h2>
+<div id="presetBox">
+<label for="preset">Two-source case</label>
+<select id="preset">
+<option>Opposite rankings</option>
+<option>Total-rate limit</option>
+<option>Reciprocal paths</option>
+<option>Over-budget change</option>
+<option>Matched references</option>
+<option>Custom point</option>
+</select>
+</div>
+<div id="fields"></div>
+<div class="rule"></div>
+<p class="small" id="unit"></p>
+<div class="actions">
+<button id="go" class="primary" disabled>Evaluate</button>
+<button id="reset">Reset</button>
+</div>
+<div class="actions">
+<button id="save" disabled>Export record</button>
+<button id="test" disabled>Self-test</button>
+</div>
+</aside>
+<section>
+<div class="ref" id="reference"></div>
+<h1 id="heading"></h1>
+<p class="small" id="description"></p>
+<div class="card" id="vectorBox" hidden style="margin-top:15px">
+<h3>Proposed rate change</h3>
+<div class="row">
+<label>Temporal covariance
+<select id="kernel">
+<option value="brownian">Brownian exposure</option>
+<option value="ar1">Stationary AR(1)</option>
+<option value="white">White, K = I</option>
+</select></label>
+<label>Hold fixed
+<select id="units">
+<option value="scaled">Normalised change x</option>
+<option value="physical">Physical change d</option>
+</select></label>
+</div>
+<label id="vectorLabel" for="vector"></label>
+<input id="vector" type="text" value="1, -1, 0" spellcheck="false" autocomplete="off">
+<div class="actions">
+<button id="transfer">Three-source transfer</button>
+<button id="mixed">Four unequal changes</button>
+<button id="whiteCase">White-kernel exception</button>
+</div>
+<div class="actions" id="examples" hidden>
+<button data-example="axial">Axial limit</button>
+<button data-example="balanced">Balanced limit</button>
+<button data-example="shared">Shared-budget exclusion</button>
+<button data-example="face">Excluded face</button>
+<button data-example="half">Half contraction</button>
+<button data-example="arFace">AR(1) boundary</button>
+</div>
+<p class="small" style="margin-top:10px">Enter between 2 and 128 finite signed numbers, separated by commas or spaces.</p>
+</div>
+<div id="message" role="status" aria-live="polite">Initialising standalone numerical engine...</div>
+<div id="output" hidden>
+<div class="status" id="status"></div>
+<div class="charts">
+<div class="card">
+<h3 id="titleA"></h3>
+<svg id="A" viewBox="0 0 420 260" role="img"></svg>
+<p id="captionA" class="small"></p>
+</div>
+<div class="card">
+<h3 id="titleB"></h3>
+<svg id="B" viewBox="0 0 420 260" role="img"></svg>
+<p id="captionB" class="small"></p>
+</div>
+</div>
+<div class="actions" style="margin:0 0 14px">
+<label id="axisOption" style="margin:0">
+<input type="checkbox" id="normalisedAxes"> Normalise intercepts
+</label>
+<button id="homeView">Reset viewing angle</button>
+<button id="inspect">Inspect equal-law witness</button>
+<button id="sendVector">Test selected vector</button>
+<button id="ray" hidden>Move along ray</button>
+</div>
+<div class="card">
+<h3>Numerical results</h3>
+<table><tbody id="results"></tbody></table>
+</div>
+<div class="card">
+<h3>Interpretation</h3>
+<p id="interpretation" style="margin-top:9px"></p>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<cite>Sharp identification bounds for diffusion rates in cyclic relative measurements</cite>
+<span id="engine">Standalone browser engine</span><span><a href="https://www.mathworks.com/matlabcentral/fileexchange/185575-diffusion-attribution-studio" target="_blank" rel="noopener noreferrer" style="color:var(--teal);text-decoration:none;font-weight:600">MATLAB File Exchange v1.0.2</a></span>
+</footer>
+<script>
+"use strict";
+window.MathEngine = (() => {
+  const FLINTMAX = Number.MAX_SAFE_INTEGER; // 2^53 - 1
+  const EPS = Number.EPSILON; // 2^-52
+
+  function studioError(id, msg) {
+    const err = new Error(msg || id);
+    err.identifier = id;
+    return err;
+  }
+
+  function defaultParameters() {
+    return {
+      rho: 0.6,
+      fractionS: 0,
+      fractionT: 1,
+      budget: 1,
+      spacing: 1,
+      exposureFraction: 0.5,
+      frames: 3,
+      sources: 2,
+      group: 1,
+      kernelKind: "brownian",
+      correlation: 0.5
+    };
+  }
+
+  function numberInRange(a, lo, hi, whole = false) {
+    if (typeof a !== "number" || !Number.isFinite(a)) {
+      throw studioError("DiffusionStudio:Parameter", "Parameter must be a finite real number.");
+    }
+    if (a < lo || a > hi || (whole && a !== Math.trunc(a))) {
+      throw studioError("DiffusionStudio:Parameter", "Parameter is outside the permitted domain.");
+    }
+    return a;
+  }
+
+  function positiveNumber(a) {
+    a = numberInRange(a, 0, Number.MAX_VALUE, false);
+    if (a <= 0) {
+      throw studioError("DiffusionStudio:Parameter", "Parameter must be strictly positive.");
+    }
+    return a;
+  }
+
+  function requireRange(condition) {
+    if (!condition) {
+      throw studioError("DiffusionStudio:Range", "Calculation exceeds representable numerical range.");
+    }
+  }
+
+  function scaledProduct(x, a) {
+    if (Array.isArray(x)) {
+      const y = x.map(v => v * a);
+      requireRange(y.every(Number.isFinite) && y.every((v, i) => x[i] === 0 || v !== 0));
+      return y;
+    }
+    const y = x * a;
+    requireRange(Number.isFinite(y) && (x === 0 || y !== 0));
+    return y;
+  }
+
+  function temporalData(p, useSelectedKernel) {
+    const r = numberInRange(p.rho, 0, Number.MAX_VALUE, false);
+    const M = positiveNumber(p.budget);
+    const dt = positiveNumber(p.spacing);
+    const e = numberInRange(p.exposureFraction, 0, 1, false);
+    if (e === 0) {
+      throw studioError("DiffusionStudio:Exposure", "The exposure fraction must satisfy 0 < tau/Delta <= 1.");
+    }
+    const n = numberInRange(p.frames, 3, 512, true);
+    let kind = "brownian";
+    let b = 0;
+    if (useSelectedKernel && typeof p.kernelKind === "string") {
+      const k = p.kernelKind.toLowerCase();
+      if (k === "brownian" || k === "ar1" || k === "white") kind = k;
+    }
+    const tau = dt * e;
+    const K = Array.from({ length: n }, () => new Array(n).fill(0));
+    let v1, v, F, white;
+    if (kind === "brownian") {
+      requireRange(Number.isFinite(tau) && tau > 0);
+      v1 = 2 * (dt - tau / 3);
+      v = 2 * (2 * dt - tau / 3);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          K[i][j] = 2 * dt * Math.min(i + 1, j + 1) + tau - (i === j ? tau / 3 : 0);
+        }
+      }
+      F = 12 / (6 - e);
+      white = false;
+    } else {
+      if (kind === "ar1") {
+        b = numberInRange(p.correlation, 0, 1, false);
+        if (b >= 1) {
+          throw studioError("DiffusionStudio:Correlation", "The AR(1) correlation must satisfy 0 <= b < 1.");
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          K[i][j] = Math.pow(b, Math.abs(i - j));
+        }
+      }
+      v1 = 2 * (1 - b);
+      v = 2 * (1 - b) * (1 + b);
+      F = (4 * b) / (1 + b);
+      white = (b === 0);
+    }
+    const unit = M / v;
+    requireRange(
+      K.every(row => row.every(Number.isFinite)) &&
+      Number.isFinite(v1) && v1 > 0 &&
+      Number.isFinite(v) && v > 0 &&
+      Number.isFinite(unit) && unit > 0
+    );
+    return { r, M, dt, e, tau, n, kind, b, K, v1, v, F, white, unit };
+  }
+
+  function spectralTolerance(k, g) {
+    return 64 * k * EPS * Math.max(1, Math.abs(g));
+  }
+
+  function compareCut(a, b, k, exactSign) {
+    if (Number.isFinite(exactSign)) return exactSign;
+    const tol = 64 * k * EPS * Math.max(1, Math.abs(a), Math.abs(b));
+    if (a < b - tol) return -1;
+    if (a > b + tol) return 1;
+    return NaN;
+  }
+
+  function calibratedStatus(c) {
+    if (Number.isNaN(c)) return "near";
+    if (c < 0) return "inside";
+    if (c > 0) return "outside";
+    return "boundary";
+  }
+
+  function acceptedStatus(status) {
+    return status === "inside" || status === "boundary" || status === "identified";
+  }
+
+  function kron(A, B) {
+    const mA = A.length, nA = A[0].length;
+    const mB = B.length, nB = B[0].length;
+    const out = Array.from({ length: mA * mB }, () => new Array(nA * nB).fill(0));
+    for (let i = 0; i < mA; i++) {
+      for (let j = 0; j < nA; j++) {
+        const aij = A[i][j];
+        for (let p = 0; p < mB; p++) {
+          const rowOut = out[i * mB + p];
+          const rowB = B[p];
+          const colOff = j * nB;
+          for (let q = 0; q < nB; q++) {
+            rowOut[colOff + q] = aij * rowB[q];
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function matrixGap(A, B) {
+    const m = A.length, n = A[0].length;
+    let mx = 0;
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        const a = A[i][j], b = B[i][j];
+        requireRange(Number.isFinite(a) && Number.isFinite(b));
+        const ma = Math.abs(a), mb = Math.abs(b);
+        if (ma > mx) mx = ma;
+        if (mb > mx) mx = mb;
+      }
+    }
+    if (mx === 0) return 0;
+    let froA = 0, froB = 0, froD = 0;
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        const a = A[i][j] / mx, b = B[i][j] / mx;
+        froA += a * a;
+        froB += b * b;
+        const d = a - b;
+        froD += d * d;
+      }
+    }
+    const r = Math.sqrt(froD) / Math.max(Math.sqrt(froA), Math.sqrt(froB));
+    requireRange(Number.isFinite(r));
+    return r;
+  }
+
+  function rateGap(d, minus, plus) {
+    let a = 0;
+    for (let i = 0; i < d.length; i++) {
+      const m = Math.abs(d[i]);
+      if (m > a) a = m;
+    }
+    if (a === 0) {
+      return minus.every((v, i) => v === plus[i]) ? 0 : Infinity;
+    }
+    let err = 0;
+    for (let i = 0; i < d.length; i++) {
+      const e = Math.abs((plus[i] - minus[i]) - d[i]);
+      if (e > err) err = e;
+    }
+    return err / a;
+  }
+
+  function positiveRatePair(d, unit) {
+    let maxD = 0;
+    for (let i = 0; i < d.length; i++) maxD = Math.max(maxD, Math.abs(d[i]));
+    const midpoint = unit + maxD / 2;
+    let minus = d.map(v => midpoint - v / 2);
+    let plus = d.map(v => midpoint + v / 2);
+    let method = "commonMidpoint";
+    const bad = !minus.every(Number.isFinite) || !plus.every(Number.isFinite) ||
+      minus.some((v, i) => Math.abs((plus[i] - v) - d[i]) > 64 * EPS * Math.abs(d[i]));
+    if (bad) {
+      const base = d.map(v => (v === 0 ? unit : Math.abs(v)));
+      minus = base.map((v, i) => v + Math.max(-d[i], 0));
+      plus = base.map((v, i) => v + Math.max(d[i], 0));
+      method = "adaptivePositiveBaseline";
+      if (!minus.every(Number.isFinite) || !plus.every(Number.isFinite)) {
+        minus = d.map(v => Math.max(-v, 0));
+        plus = d.map(v => Math.max(v, 0));
+        method = "minimalNonnegativePair";
+      }
+    }
+    requireRange(
+      minus.every(v => Number.isFinite(v) && v >= 0) &&
+      plus.every(v => Number.isFinite(v) && v >= 0)
+    );
+    return { minus, plus, method };
+  }
+
+  function intercepts(r, k, j) {
+    const r2 = r * r;
+    requireRange(Number.isFinite(r2) && (r === 0 || r2 > 0));
+    const total = r2 / (1 + (1 - 1 / k) * r2);
+    let contrast;
+    if (k === 2 && j === 1) {
+      contrast = Math.SQRT2 * r;
+    } else {
+      const den = (j - 1) * r + Math.hypot(Math.sqrt(2 * j), r * Math.sqrt((k - 2 * j) / k));
+      contrast = (2 * j * r) / den;
+    }
+    requireRange(Number.isFinite(total) && Number.isFinite(contrast) && (r === 0 || (total > 0 && contrast > 0)));
+    return [total, contrast];
+  }
+
+  // High-precision symmetric Jacobi eigendecomposition (handles k up to 128)
+  function eigSym(A) {
+    const n = A.length;
+    const M = Array.from({ length: n }, (_, i) => A[i].slice());
+    const V = Array.from({ length: n }, (_, i) => {
+      const row = new Array(n).fill(0);
+      row[i] = 1;
+      return row;
+    });
+    if (n === 1) return { lambda: [M[0][0]], U: [[1]] };
+    let scale = 0;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const a = Math.abs(M[i][j]);
+        if (a > scale) scale = a;
+      }
+    }
+    if (scale === 0) return { lambda: new Array(n).fill(0), U: V };
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) M[i][j] /= scale;
+    }
+    const maxSweeps = 60;
+    for (let sweep = 0; sweep < maxSweeps; sweep++) {
+      let maxOff = 0;
+      for (let p = 0; p < n - 1; p++) {
+        for (let q = p + 1; q < n; q++) {
+          const a = Math.abs(M[p][q]);
+          if (a > maxOff) maxOff = a;
+        }
+      }
+      if (maxOff <= 1e-15) break;
+      const thresh = sweep < 3 ? (0.2 * maxOff) : 0;
+      for (let p = 0; p < n - 1; p++) {
+        for (let q = p + 1; q < n; q++) {
+          const apq = M[p][q];
+          if (Math.abs(apq) <= thresh || Math.abs(apq) <= 1e-16) continue;
+          const app = M[p][p], aqq = M[q][q];
+          const tau = (aqq - app) / (2 * apq);
+          const t = tau >= 0 ? 1 / (tau + Math.hypot(1, tau)) : -1 / (-tau + Math.hypot(1, tau));
+          const c = 1 / Math.hypot(1, t);
+          const s = t * c;
+          const h = t * apq;
+          M[p][p] = app - h;
+          M[q][q] = aqq + h;
+          M[p][q] = 0;
+          M[q][p] = 0;
+          for (let k = 0; k < n; k++) {
+            if (k !== p && k !== q) {
+              const mkp = M[k][p], mkq = M[k][q];
+              const np = c * mkp - s * mkq;
+              const nq = s * mkp + c * mkq;
+              M[k][p] = M[p][k] = np;
+              M[k][q] = M[q][k] = nq;
+            }
+            const vkp = V[k][p], vkq = V[k][q];
+            V[k][p] = c * vkp - s * vkq;
+            V[k][q] = s * vkp + c * vkq;
+          }
+        }
+      }
+    }
+    const lambda = M.map((row, i) => row[i] * scale);
+    const idx = lambda.map((_, i) => i).sort((i, j) => lambda[i] - lambda[j]);
+    const sortedLambda = idx.map(i => lambda[i]);
+    const sortedU = Array.from({ length: n }, (_, r) => idx.map(c => V[r][c]));
+    return { lambda: sortedLambda, U: sortedU };
+  }
+
+  function spatialSpectrum(B, J, x) {
+    const k = x.length;
+    requireRange(
+      B.every(row => row.every(Number.isFinite)) &&
+      J.every(row => row.every(Number.isFinite))
+    );
+    const Bs = Array.from({ length: k }, (_, i) =>
+      Array.from({ length: k }, (_, j) => 0.5 * (B[i][j] + B[j][i]))
+    );
+    const { lambda, U } = eigSym(Bs);
+    let nPositive = 0, nNegative = 0;
+    for (let i = 0; i < k; i++) {
+      if (x[i] > 0) nPositive++;
+      else if (x[i] < 0) nNegative++;
+    }
+    const wp = new Array(k).fill(0);
+    const wn = new Array(k).fill(0);
+    if (nPositive > 0) {
+      for (let i = k - nPositive; i < k; i++) wp[i] = Math.max(lambda[i], 0);
+    }
+    if (nNegative > 0) {
+      for (let i = 0; i < nNegative; i++) wn[i] = Math.max(-lambda[i], 0);
+    }
+    let gp = 0, gm = 0;
+    for (let i = 0; i < k; i++) { gp += wp[i]; gm += wn[i]; }
+    requireRange(Number.isFinite(gp) && Number.isFinite(gm));
+    if ((nPositive > 0 && gp === 0) || (nNegative > 0 && gm === 0)) {
+      throw studioError("DiffusionStudio:Conditioning", "Spatial spectrum is numerically ill-conditioned.");
+    }
+    // V = J * U
+    const V = Array.from({ length: k }, (_, i) =>
+      Array.from({ length: k }, (_, j) => {
+        let s = 0;
+        for (let m = 0; m < k; m++) s += J[i][m] * U[m][j];
+        return s;
+      })
+    );
+    const P = Array.from({ length: k }, () => new Array(k).fill(0));
+    const N = Array.from({ length: k }, () => new Array(k).fill(0));
+    for (let i = 0; i < k; i++) {
+      for (let j = 0; j <= i; j++) {
+        let sp = 0, sn = 0;
+        for (let m = 0; m < k; m++) {
+          const prod = V[i][m] * V[j][m];
+          sp += wp[m] * prod;
+          sn += wn[m] * prod;
+        }
+        P[i][j] = P[j][i] = sp;
+        N[i][j] = N[j][i] = sn;
+      }
+    }
+    const diffPN = Array.from({ length: k }, (_, i) =>
+      Array.from({ length: k }, (_, j) => P[i][j] - N[i][j])
+    );
+    const diagX = Array.from({ length: k }, (_, i) =>
+      Array.from({ length: k }, (_, j) => (i === j ? x[i] : 0))
+    );
+    return {
+      gp, gm, P, N, lambda,
+      g: Math.max(gp, gm),
+      spatialResidual: matrixGap(diffPN, diagX)
+    };
+  }
+
+  function compensatedPrefix(x) {
+    const prefix = new Array(x.length).fill(0);
+    let s = 0, correction = 0;
+    for (let h = 0; h < x.length; h++) {
+      const v = x[h];
+      const next = s + v;
+      if (Math.abs(s) >= Math.abs(v)) correction += (s - next) + v;
+      else correction += (v - next) + s;
+      s = next;
+      prefix[h] = s + correction;
+    }
+    requireRange(prefix.every(Number.isFinite));
+    return prefix;
+  }
+
+  // Exact 1-based -> 0-based port of MATLAB helmertReduction(x, r)
+  function helmertReduction(x, r) {
+    const k = x.length;
+    const B = Array.from({ length: k }, () => new Array(k).fill(0));
+    const J = Array.from({ length: k }, () => new Array(k).fill(0));
+    if (r === 0) return { B, J };
+    const pref = compensatedPrefix(x);
+    B[0][0] = (pref[k - 1] / r) / r;
+    for (let i = 0; i < k; i++) J[i][0] = r / k;
+    const contrast = new Array(k - 1).fill(0);
+    for (let h = 1; h <= k - 1; h++) {
+      const f = 1 / Math.sqrt(h * (h + 1));
+      for (let i = 0; i < h; i++) J[i][h] = f;
+      J[h][h] = -h * f;
+      contrast[h - 1] = f * pref[h - 1] - (h * f) * x[h];
+      B[h][0] = contrast[h - 1] / r;
+      B[h][h] = f * f * pref[h - 1] + (h / (h + 1)) * x[h];
+      if (h > 1) {
+        for (let j = 1; j <= h - 1; j++) {
+          B[h][j] = f * contrast[j - 1];
+        }
+      }
+    }
+    for (let i = 0; i < k; i++) {
+      for (let j = 0; j < i; j++) B[j][i] = B[i][j];
+    }
+    requireRange(B.every(row => row.every(Number.isFinite)));
+    return { B, J };
+  }
+
+  function diffusionModel(p) {
+    const t = temporalData(p, false);
+    const r = t.r, M = t.M;
+    const k = numberInRange(p.sources, 2, FLINTMAX, true);
+    const j = numberInRange(p.group, 1, Math.floor(k / 2), true);
+    const fs = numberInRange(p.fractionS, -Number.MAX_VALUE, Number.MAX_VALUE, false);
+    const ft = numberInRange(p.fractionT, -Number.MAX_VALUE, Number.MAX_VALUE, false);
+    const [wS, wT] = intercepts(r, 2, 1);
+    const s = fs * wS;
+    const v = ft * wT;
+    requireRange(Number.isFinite(s) && Number.isFinite(v));
+    if (r > 0) {
+      requireRange(!(fs !== 0 && s === 0) && !(ft !== 0 && v === 0));
+    }
+    const x = [(s + v) / 2, (s - v) / 2];
+    requireRange(x.every(Number.isFinite));
+    let B, g, status;
+    if (r > 0) {
+      requireRange(!(s !== 0 && x[0] + x[1] === 0) && !(v !== 0 && x[0] - x[1] === 0));
+      B = [[fs / (1 + (r * r) / 2), ft], [ft, s / 2]];
+      const h = 0.5 * fs * ((2 - r * r) / (2 + r * r));
+      g = Math.max(Math.abs(fs), 0.5 * Math.abs(fs) + Math.hypot(h, ft));
+      requireRange(Number.isFinite(g));
+      let exact = NaN;
+      if (fs === 0 || ft === 0) {
+        exact = Math.sign(Math.max(Math.abs(fs), Math.abs(ft)) - 1);
+      } else if (Math.abs(fs) > 1 || Math.abs(ft) >= 1) {
+        exact = 1;
+      } else if (Math.abs(fs) === 1) {
+        const corner = (Math.SQRT2 * r) / (2 + r * r);
+        if (Math.abs(ft) < corner * (1 - 32 * EPS)) exact = 0;
+      }
+      const c = compareCut(g, 1, 2, exact);
+      status = calibratedStatus(c);
+    } else {
+      B = [[0, 0], [0, 0]];
+      g = 0;
+      status = "identified";
+    }
+    const J = [[r / 2, 1 / Math.SQRT2], [r / 2, -1 / Math.SQRT2]];
+    const a = spatialSpectrum(B, J, x);
+    const d = scaledProduct(x, t.unit);
+    const { minus, plus, method } = positiveRatePair(d, t.unit);
+    const A = [
+      [minus[0] + t.unit * a.P[0][0], t.unit * a.P[0][1]],
+      [t.unit * a.P[1][0], minus[1] + t.unit * a.P[1][1]]
+    ];
+    const C = [
+      [plus[0] + t.unit * a.N[0][0], t.unit * a.N[0][1]],
+      [t.unit * a.N[1][0], plus[1] + t.unit * a.N[1][1]]
+    ];
+    const covMinus = kron(A, t.K);
+    const covPlus = kron(C, t.K);
+    const covarianceResidual = matrixGap(covMinus, covPlus);
+    const changeResidual = rateGap(d, minus, plus);
+    requireRange(Number.isFinite(changeResidual));
+    const [gS, gD] = intercepts(r, k, j);
+    const calTotal = scaledProduct(gS, t.unit);
+    const calContrast = scaledProduct(gD, t.unit);
+    const totalLower = scaledProduct(gS, (3 / 10) * (M / t.dt));
+    const contrastLower = scaledProduct(gD, (3 / 10) * (M / t.dt));
+    const totalUpper = scaledProduct(gS, (7 / 8) * (M / t.dt));
+    const contrastUpper = scaledProduct(gD, (3 / 4) * (M / t.dt));
+    let totalExact = NaN, contrastExact = NaN;
+    if (t.n === 3 || r === 0) {
+      totalExact = totalUpper;
+      contrastExact = contrastUpper;
+    }
+    const costs = scaledProduct([a.gp, a.gm], M);
+    const admissible = status === "near" ? NaN : acceptedStatus(status);
+    return {
+      s, t: v, d, scaledChange: x, rho: r, sourceCount: 2, widthSourceCount: k, groupSize: j,
+      kernelKind: "brownian",
+      widthTotal: scaledProduct(wS, t.unit),
+      widthDifference: scaledProduct(wT, t.unit),
+      widthSumScaled: wS,
+      widthDifferenceScaled: wT,
+      tau: t.tau, v1: t.v1, v2: t.v, rateUnit: t.unit,
+      eigenvalues: a.lambda, positiveSum: a.gp, negativeSum: a.gm,
+      gauge: g, spectralGauge: a.g, gaugeDiscrepancy: Math.abs(g - a.g),
+      tolerance: spectralTolerance(2, g), status, admissible,
+      rateMinus: minus, ratePlus: plus, rateConstruction: method,
+      rateDifferenceResidual: changeResidual,
+      minimumSourceRate: Math.min(...minus, ...plus),
+      lag1Cost: costs.map(c => c * (t.v1 / t.v)),
+      lag2Cost: costs,
+      kernel: t.K, covMinus, covPlus, covarianceResidual,
+      spatialResidual: a.spatialResidual,
+      groupTotal: calTotal, groupContrast: calContrast,
+      calibrationFactor: 7 / t.F, totalFactorUpper: 7 / t.F, contrastFactorUpper: 6 / t.F,
+      uncalTotalLower: totalLower, uncalTotalUpper: totalUpper, uncalTotalExact: totalExact,
+      uncalContrastLower: contrastLower, uncalContrastUpper: contrastUpper, uncalContrastExact: contrastExact,
+      strictUpper: t.n >= 4 && r > 0
+    };
+  }
+
+  function smallDyadic(x) {
+    const arr = Array.isArray(x) ? x.slice() : [x];
+    let n = arr.slice();
+    let d = 1;
+    for (let h = 0; h <= 24; h++) {
+      if (n.every(v => v === Math.trunc(v) && Math.abs(v) < FLINTMAX)) {
+        return Array.isArray(x) ? { n, d } : { n: n[0], d };
+      }
+      n = n.map(v => v * 2);
+      d *= 2;
+    }
+    return null;
+  }
+
+  function exactRootSign(a, b, v, target) {
+    const values = [a, b, v, target];
+    if (values.some(val => !Number.isFinite(val) || val < 0 || val >= FLINTMAX)) return NaN;
+    if (b === 0 || v === 0) return Math.sign(a - target);
+    if (a >= target) return 1;
+    const left = b * b * v;
+    const right = (target - a) * (target - a);
+    if (Math.max(left, right) >= FLINTMAX) return NaN;
+    return Math.sign(left - right);
+  }
+
+  function exactMassCuts(t, x) {
+    const cuts = [NaN, NaN, NaN, NaN, NaN];
+    if (t.r === 0 || x.every(v => v === 0)) return cuts;
+    const rDy = smallDyadic(t.r);
+    const xDy = smallDyadic(x);
+    if (!rDy || !xDy) return cuts;
+    const R = rDy.n, dr = rDy.d;
+    const X = xDy.n, dx = xDy.d;
+    const A = X.filter(v => v > 0);
+    const B = X.filter(v => v < 0).map(v => -v);
+    const np = A.length, nn = B.length, k = x.length;
+    const r2 = R * R;
+    const D = k * r2;
+    const H = (k - 1) * r2 + k * dr * dr;
+    const T = D * dx;
+    const ap = A.reduce((s, v) => s + v, 0);
+    const an = B.reduce((s, v) => s + v, 0);
+    if (Math.max(D, H, T, ap, an) >= FLINTMAX) return cuts;
+    const delta = H * Math.abs(ap - an);
+    let W, V;
+    if (np > 0 && nn > 0) {
+      if (!A.every(v => v === A[0]) || !B.every(v => v === B[0])) return cuts;
+      const a = A[0], b = B[0];
+      const up = a * ((k - np) * r2 + np * k * dr * dr);
+      const un = b * ((k - nn) * r2 + nn * k * dr * dr);
+      if (Math.max(up, un) >= FLINTMAX) return cuts;
+      W = D * ((np - 1) * a + (nn - 1) * b) + delta;
+      V = (up - un) * (up - un) + 4 * a * b * D * ((k - np - nn) * r2 + (np + nn) * k * dr * dr);
+    } else {
+      W = 2 * delta;
+      V = 0;
+    }
+    if (Math.max(2 * W, V, delta, 2 * T) >= FLINTMAX) return cuts;
+    cuts[0] = exactRootSign(W, 1, V, 2 * T);
+    cuts[3] = exactRootSign(2 * W, 2, V, 7 * delta);
+    if (t.white) return cuts;
+    let P, Q;
+    if (t.kind === "brownian") {
+      const eDy = smallDyadic(t.e);
+      if (!eDy) return cuts;
+      P = 12 * eDy.d;
+      Q = 6 * eDy.d - eDy.n;
+    } else {
+      const bDy = smallDyadic(t.b);
+      if (!bDy) return cuts;
+      P = 4 * bDy.n;
+      Q = bDy.n + bDy.d;
+    }
+    cuts[1] = exactRootSign(P * W, P, V, 14 * Q * T);
+    cuts[2] = exactRootSign(P * (2 * W - delta), 2 * P, V, 24 * Q * T);
+    cuts[4] = exactRootSign(5 * P * W, 5 * P, V, 24 * Q * T);
+    return cuts;
+  }
+
+  function temporalDecision(t, x, gp, gm, calibrated, cuts) {
+    const f = {
+      decision: "undecided",
+      reason: "sdp",
+      factor: t.F,
+      X: NaN, Y: NaN, joint: NaN,
+      capEquality: false, jointEquality: false,
+      supremum: NaN, upper: NaN, attainment: "unknown"
+    };
+    if (t.white) {
+      f.decision = "whiteFeasible";
+      f.reason = "white";
+      f.attainment = "unbounded";
+      return f;
+    }
+    if (x.every(v => v === 0)) {
+      f.decision = "feasible";
+      f.reason = "zero";
+      f.X = 0; f.Y = 0; f.joint = 0;
+      f.attainment = "unbounded";
+      return f;
+    }
+    if (t.r === 0) {
+      f.decision = "excluded";
+      f.reason = "matched";
+      f.supremum = 0; f.upper = 0;
+      f.attainment = "attained";
+      return f;
+    }
+    const k = x.length;
+    let X = t.F * Math.max(gp, gm);
+    const Y = t.F * Math.min(gp, gm);
+    let J = 3 * X + Y;
+    requireRange(Number.isFinite(X) && Number.isFinite(Y) && Number.isFinite(J) && X > 0);
+    const cap = compareCut(X, 7, k, cuts[1]);
+    const joint = compareCut(J, 24, k, cuts[2]);
+    const slope = compareCut(7 * Y, 3 * X, k, cuts[3]);
+    const fullExposure = compareCut(X, 12 / 5, k, cuts[4]);
+    if (cap === 0) { X = 7; f.capEquality = true; }
+    if (joint === 0) { J = 24; f.jointEquality = true; }
+    f.X = X; f.Y = Y; f.joint = J;
+    const mixed = x.some(v => v > 0) && x.some(v => v < 0);
+    const brownian = t.kind === "brownian";
+    const radial = Math.min(7 / X, 24 / J);
+    if (Number.isFinite(radial)) f.upper = radial;
+    if (t.n === 3) {
+      if (!Number.isFinite(radial)) {
+        f.attainment = "overflow";
+      } else {
+        f.supremum = radial;
+        if (brownian && mixed) {
+          if (Number.isNaN(slope)) f.attainment = "uncertain";
+          else if (slope <= 0) f.attainment = "notAttained";
+          else f.attainment = "attained";
+        } else {
+          f.attainment = "attained";
+        }
+      }
+    }
+    if (cap === 1) {
+      f.decision = "excluded"; f.reason = "cap";
+    } else if (joint === 1) {
+      f.decision = "excluded"; f.reason = "joint";
+    } else if (brownian && mixed && cap === 0) {
+      f.decision = "excluded"; f.reason = "face";
+    } else if (brownian && t.n >= 4 && (cap === 0 || joint === 0)) {
+      f.decision = "excluded"; f.reason = "overlap";
+    } else if (t.n === 3) {
+      if (Number.isNaN(cap) || Number.isNaN(joint)) {
+        f.decision = "near"; f.reason = "near";
+      } else {
+        f.decision = "feasible";
+        f.reason = brownian ? "threeBrownian" : "threeAR";
+      }
+    } else if (acceptedStatus(calibrated)) {
+      f.decision = "feasible"; f.reason = "calibrated";
+    } else if (brownian && fullExposure <= 0) {
+      f.decision = "feasible"; f.reason = "fullExposure";
+    } else {
+      f.decision = "undecided"; f.reason = "sdp";
+    }
+    return f;
+  }
+
+  function temporalBlock(t, g, m, other) {
+    const n = t.n;
+    const zeros = () => Array.from({ length: n }, () => new Array(n).fill(0));
+    if (g === 0) return { A: zeros(), B: zeros(), z: 0 };
+    const target = t.K.map(row => row.map(v => (g / t.v) * v));
+    if (n >= 4) {
+      if (t.kind !== "brownian") {
+        throw studioError("DiffusionStudio:Temporal", "No general stationary-kernel construction is supplied.");
+      }
+      const z = (g / t.v) * (t.dt - t.tau) / 3;
+      const B = Array.from({ length: n }, () => new Array(n).fill(3 * z));
+      const A = Array.from({ length: n }, (_, i) =>
+        Array.from({ length: n }, (_, j) => target[i][j] - (i === j ? z : 0) + B[i][j])
+      );
+      requireRange(A.every(r => r.every(Number.isFinite)) && B.every(r => r.every(Number.isFinite)));
+      return { A, B, z };
+    }
+    const u = [-1, 0, 1];
+    const v = [-1, 2, -1];
+    const a = Math.min(1, m / 4, Math.max(0, 7 - other));
+    const b = m - 3 * a;
+    requireRange(a >= 0 && b > 0);
+    const z = (g - a) / 2;
+    const cu = u.map(val => (a / 2) * val + (t.kind === "brownian" ? m / 4 : 0));
+    const cv = v.map(val => -(b / 6) * val + m / 12);
+    let A = zeros();
+    if (a > 0) {
+      const w = cu.map(val => val / Math.sqrt(a));
+      A = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) => w[i] * w[j]));
+    } else if (t.kind === "brownian") {
+      throw studioError("DiffusionStudio:Range", "The temporal construction is too close to the excluded face.");
+    }
+    const wB = cv.map(val => val / Math.sqrt(b));
+    let B = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) => wB[i] * wB[j]));
+    const targetShifted = Array.from({ length: 3 }, (_, i) =>
+      Array.from({ length: 3 }, (_, j) => target[i][j] - (i === j ? z : 0))
+    );
+    const meanMat = M => {
+      let s = 0;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += M[i][j];
+      return s / 9;
+    };
+    const constant = meanMat(targetShifted) - meanMat(A) + meanMat(B);
+    const addA = Math.max(constant, 0);
+    const addB = Math.max(-constant, 0);
+    A = A.map(row => row.map(val => val + addA));
+    B = B.map(row => row.map(val => val + addB));
+    requireRange(A.every(r => r.every(Number.isFinite)) && B.every(r => r.every(Number.isFinite)) && Number.isFinite(z));
+    return { A, B, z };
+  }
+
+  function temporalCosts(A) {
+    const n = A.length;
+    const L = [0, 0];
+    for (let h = 1; h <= 2; h++) {
+      let mx = -Infinity;
+      for (let i = 0; i < n - h; i++) {
+        const val = A[i][i] + A[i + h][i + h] - 2 * A[i][i + h];
+        if (val > mx) mx = val;
+      }
+      L[h - 1] = mx;
+    }
+    return L;
+  }
+
+  function addMat(A, B) {
+    return A.map((row, i) => row.map((v, j) => v + B[i][j]));
+  }
+
+  function uncalibratedPair(t, a, x, d, f) {
+    let mp = t.F * a.gp;
+    let mn = t.F * a.gm;
+    if (f.capEquality) {
+      if (a.gp >= a.gm) mp = 7;
+      else mn = 7;
+    }
+    const pos = temporalBlock(t, a.gp, mp, mn);
+    const neg = temporalBlock(t, a.gm, mn, mp);
+    const k = x.length;
+    const Hp = a.gp > 0 ? a.P.map(r => r.map(v => v / a.gp)) : Array.from({ length: k }, () => new Array(k).fill(0));
+    const Hn = a.gm > 0 ? a.N.map(r => r.map(v => v / a.gm)) : Array.from({ length: k }, () => new Array(k).fill(0));
+    const costMinus = temporalCosts(addMat(pos.A, neg.B));
+    const costPlus = temporalCosts(addMat(neg.A, pos.B));
+    const ratio = Math.max(costMinus[0], costMinus[1], costPlus[0], costPlus[1]);
+    const lhsP = pos.A.map((row, i) => row.map((v, j) => v - pos.B[i][j] + (i === j ? pos.z : 0)));
+    const rhsP = t.K.map(row => row.map(v => (a.gp / t.v) * v));
+    const lhsN = neg.A.map((row, i) => row.map((v, j) => v - neg.B[i][j] + (i === j ? neg.z : 0)));
+    const rhsN = t.K.map(row => row.map(v => (a.gm / t.v) * v));
+    const residualP = matrixGap(lhsP, rhsP);
+    const residualN = matrixGap(lhsN, rhsN);
+    const residual = Math.max(residualP, residualN, a.spatialResidual);
+    requireRange(Number.isFinite(ratio) && Number.isFinite(residual));
+    return {
+      rateMinus: d.map(v => Math.max(-v, 0)),
+      ratePlus: d.map(v => Math.max(v, 0)),
+      Hp, Hn,
+      Ap: pos.A, Bp: pos.B, An: neg.A, Bn: neg.B,
+      z: [pos.z, neg.z],
+      lag1Cost: [t.M * costMinus[0], t.M * costPlus[0]],
+      lag2Cost: [t.M * costMinus[1], t.M * costPlus[1]],
+      budgetRatio: ratio,
+      positiveTemporalResidual: residualP,
+      negativeTemporalResidual: residualN,
+      spatialResidual: a.spatialResidual,
+      maximumFactorResidual: residual,
+      diagnosticsPass: residual <= 1e-9 && ratio <= 1 + 1e-9 &&
+        Math.min(costMinus[0], costMinus[1], costPlus[0], costPlus[1]) >= -1e-9
+    };
+  }
+
+  function rateVectorModel(p, xIn) {
+    if (!Array.isArray(xIn) || xIn.length < 2 || xIn.length > 128 || !xIn.every(v => typeof v === "number" && Number.isFinite(v))) {
+      throw studioError("DiffusionStudio:Dimension", "Enter between 2 and 128 real rate changes.");
+    }
+    const x = xIn.slice();
+    const k = x.length;
+    const t = temporalData(p, true);
+    const zero = x.every(v => v === 0);
+    const d = scaledProduct(x, t.unit);
+    const outer = (!t.white && Number.isFinite(7 / t.F)) ? (7 / t.F) : NaN;
+    const q = {
+      scaledChange: x, rateChange: d, rho: t.r, sourceCount: k, rateUnit: t.unit,
+      eigenvalues: [], positiveSum: NaN, negativeSum: NaN, gauge: NaN, tolerance: 0,
+      minimumBudget: NaN, radius: NaN, radialKind: "finite",
+      calibrated: "", uncalibrated: "", outerFactor: outer,
+      witness: null, temporal: null, temporalWitness: null, pairWarning: "",
+      kernel: t.K, kernelKind: t.kind, vStar: t.v, v1: t.v1, whiteKernel: t.white, whiteWitness: null
+    };
+    if (t.white) {
+      q.whiteWitness = {
+        rateMinus: d.map(v => Math.max(-v, 0)),
+        ratePlus: d.map(v => Math.max(v, 0)),
+        readoutMinus: d.map(v => Math.max(v, 0)),
+        readoutPlus: d.map(v => Math.max(-v, 0)),
+        commonDiagonal: d.map(Math.abs),
+        disturbanceCost: [0, 0]
+      };
+    }
+    if (t.r === 0 && !zero) {
+      q.calibrated = "matchedOutside";
+      q.radius = 0;
+      q.temporal = temporalDecision(t, x, 0, 0, q.calibrated, [NaN, NaN, NaN, NaN, NaN]);
+      q.uncalibrated = q.temporal.decision;
+      return q;
+    }
+    const { B, J } = helmertReduction(x, t.r);
+    const a = spatialSpectrum(B, J, x);
+    if (t.r > 0) q.eigenvalues = a.lambda;
+    q.positiveSum = a.gp;
+    q.negativeSum = a.gm;
+    q.gauge = a.g;
+    q.minimumBudget = scaledProduct(q.gauge, t.M);
+    requireRange(zero || q.gauge > 0);
+    q.tolerance = spectralTolerance(k, q.gauge);
+    const cuts = exactMassCuts(t, x);
+    if (k === 2 && t.r > 0 && Number.isNaN(cuts[0])) {
+      let direct = NaN;
+      if (x[0] === -x[1]) direct = Math.SQRT2 * (Math.abs(x[0]) / t.r);
+      else if (x[0] === x[1]) direct = ((2 * Math.abs(x[0])) / t.r) / t.r + Math.abs(x[0]);
+      if (Number.isFinite(direct) && Math.abs(direct - 1) > 8 * EPS) {
+        cuts[0] = Math.sign(direct - 1);
+      }
+    }
+    if (zero) q.radialKind = "unbounded";
+    else if (Number.isFinite(1 / q.gauge)) q.radius = 1 / q.gauge;
+    else q.radialKind = "overflow";
+    if (t.r === 0) q.calibrated = "identified";
+    else q.calibrated = calibratedStatus(compareCut(q.gauge, 1, k, cuts[0]));
+    q.temporal = temporalDecision(t, x, a.gp, a.gm, q.calibrated, cuts);
+    q.uncalibrated = q.temporal.decision;
+    if (acceptedStatus(q.calibrated)) {
+      const minus = d.map(v => Math.max(-v, 0));
+      const plus = d.map(v => Math.max(v, 0));
+      const A = Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => (i === j ? minus[i] : 0) + t.unit * a.P[i][j])
+      );
+      const C = Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => (i === j ? plus[i] : 0) + t.unit * a.N[i][j])
+      );
+      const costs = scaledProduct([a.gp, a.gm], t.M);
+      q.witness = {
+        rateMinus: minus, ratePlus: plus, edgeMinus: A, edgePlus: C,
+        relativeResidual: matrixGap(A, C),
+        rateDifferenceResidual: rateGap(d, minus, plus),
+        spatialResidual: a.spatialResidual,
+        lag1Cost: costs.map(c => c * (t.v1 / t.v)),
+        lag2Cost: costs
+      };
+    } else if (q.uncalibrated === "feasible") {
+      try {
+        q.temporalWitness = uncalibratedPair(t, a, x, d, q.temporal);
+        if (!q.temporalWitness.diagnosticsPass) {
+          q.pairWarning = "The temporal construction is ill-conditioned. Inspect the exported factor diagnostics.";
+        }
+      } catch (err) {
+        if (err && err.identifier === "DiffusionStudio:Range") {
+          q.pairWarning = "The mathematical criterion is available, but the witness is outside reliable numerical range.";
+        } else {
+          throw err;
+        }
+      }
+    }
+    return q;
+  }
+
+  function sectionOutline(r) {
+    if (r === 0) return [[0, 0], [0, 0], [0, 0]];
+    const s = Array.from({ length: 65 }, (_, i) => -1 + (2 * i) / 64);
+    const corner = (Math.SQRT2 * r) / (2 + r * r);
+    const t = s.map(sv => {
+      const u = Math.abs(sv);
+      return Math.sqrt(Math.max(0, 1 - u + (corner * u) * (corner * u)));
+    });
+    const xy = [];
+    for (let i = 0; i < s.length; i++) xy.push([s[i], t[i]]);
+    for (let i = s.length - 1; i >= 0; i--) xy.push([s[i], -t[i]]);
+    xy.push([s[0], t[0]]);
+    return xy;
+  }
+
+  function generateRings() {
+    const rings = [];
+    for (let h = 1; h <= 14; h++) {
+      const r = h / 14;
+      const [ws, wt] = intercepts(r, 2, 1);
+      rings.push(sectionOutline(r).map(v => [v[0] * ws, v[1] * wt]));
+    }
+    return rings;
+  }
+
+  function chartSamples(view, q) {
+    if (view === 0) return sectionOutline(q.rho);
+    if (view === 4) {
+      const samples = [];
+      for (let h = 0; h <= 120; h++) {
+        const r = h / 120;
+        const [ws, wt] = intercepts(r, q.widthSourceCount, q.groupSize);
+        const cal0 = q.rateUnit * ws, cal1 = q.rateUnit * wt;
+        samples.push([r, cal0, cal1, cal0 * q.totalFactorUpper, cal1 * q.contrastFactorUpper]);
+      }
+      return samples;
+    }
+    return [];
+  }
+
+  function evaluateRequest(msg) {
+    const p = Object.assign(defaultParameters(), msg.params || {});
+    if (msg.mode === "vector") {
+      let x = msg.change;
+      if (msg.physicalChange) {
+        const t = temporalData(p, true);
+        x = msg.physicalChange.map(d => d / t.unit);
+        requireRange(x.every(Number.isFinite) && x.every((v, i) => msg.physicalChange[i] === 0 || v !== 0));
+      }
+      return { p, q: rateVectorModel(p, x), isVector: true };
+    }
+    return { p, q: diffusionModel(p), isVector: false };
+  }
+
+  function assertCond(cond, msg) {
+    if (!cond) throw new Error("Regression check failed: " + (msg || "assertion error"));
+  }
+
+  function checkNear(actual, expected) {
+    const flat = x => Array.isArray(x) ? x.flat(Infinity) : [x];
+    const a = flat(actual), e = flat(expected);
+    assertCond(a.length === e.length, "Incompatible dimensions");
+    assertCond(a.every(Number.isFinite), "Non-finite result");
+    let diff = 0, scale = 1;
+    for (let i = 0; i < a.length; i++) {
+      diff = Math.max(diff, Math.abs(a[i] - e[i]));
+      scale = Math.max(scale, Math.abs(e[i]));
+    }
+    assertCond(diff <= 1e-10 * scale, "Regression discrepancy: " + diff);
+  }
+
+  // Exact port of MATLAB regressionChecks()
+  function regressionChecks() {
+    let p = defaultParameters();
+    let q = diffusionModel(p);
+    const expectedK = [
+      [7 / 3, 5 / 2, 5 / 2],
+      [5 / 2, 13 / 3, 9 / 2],
+      [5 / 2, 9 / 2, 19 / 3]
+    ];
+    checkNear(q.kernel, expectedK);
+    checkNear(q.v1, 5 / 3);
+    checkNear(q.v2, 11 / 3);
+    checkNear(q.rateUnit, 3 / 11);
+    checkNear(q.gauge, 1);
+    checkNear(q.d, [9 * Math.SQRT2 / 110, -9 * Math.SQRT2 / 110]);
+    checkNear(q.lag1Cost, [5 / 11, 5 / 11]);
+    checkNear(q.lag2Cost, [1, 1]);
+    assertCond(q.covarianceResidual < 1e-11, "covResidual");
+    assertCond(q.rateDifferenceResidual < 1e-11, "rateDiffResidual");
+    assertCond(q.status === "boundary", "default status");
+
+    p.fractionT = 1.18;
+    q = diffusionModel(p);
+    assertCond(q.status === "outside", "outside status");
+    checkNear(q.gauge, 1.18);
+    assertCond(q.covarianceResidual < 1e-11, "outside covResidual");
+
+    p = defaultParameters();
+    p.rho = 1 / Math.sqrt(301);
+    q = diffusionModel(p);
+    checkNear(q.widthSumScaled, 2 / 603);
+    checkNear(q.widthDifferenceScaled, Math.sqrt(2 / 301));
+
+    p.rho = Math.pow(2, -60);
+    q = diffusionModel(p);
+    assertCond(q.d.some(v => v !== 0), "tiny rho d");
+    assertCond(q.rateMinus[0] !== q.ratePlus[0] || q.rateMinus[1] !== q.ratePlus[1], "tiny rho rates");
+    assertCond(q.rateDifferenceResidual < 1e-11, "tiny rho residual");
+
+    p.rho = Math.pow(2, -600);
+    let rejected = false;
+    try { diffusionModel(p); } catch (err) { rejected = err && err.identifier === "DiffusionStudio:Range"; }
+    assertCond(rejected, "Coordinate underflow was not rejected.");
+
+    p = defaultParameters();
+    p.fractionT = 1 + 32 * EPS;
+    q = diffusionModel(p);
+    assertCond(q.status === "outside", "1+32eps outside");
+
+    p = defaultParameters();
+    let v = rateVectorModel(p, [1, -1, 0]);
+    checkNear(v.gauge, Math.sqrt(53) / 3);
+    assertCond(v.calibrated === "outside", "3-source calibrated outside");
+    assertCond(v.uncalibrated === "feasible", "3-source uncal feasible");
+
+    p.rho = 1; p.sources = 4; p.group = 2; p.exposureFraction = 3 / 8;
+    q = diffusionModel(p);
+    checkNear(q.groupTotal, 16 / 105);
+    checkNear(q.groupContrast, 16 / 45);
+    checkNear(q.uncalTotalExact, 1 / 2);
+    checkNear(q.uncalContrastExact, 1);
+
+    const c = [1, 1, -1, -1];
+    const z = [63 / 32, -21 / 32, 0, 0];
+    const vectors = [[15 / 8, 0, 0, 0], c.map(u => 15 * u / 16), c, z, z.map(u => u / 2)];
+    const coords = [[7, 0], [6, 6], [32 / 5, 32 / 5], [7, 21 / 10], [7 / 2, 21 / 20]];
+    const verdicts = ["feasible", "feasible", "excluded", "excluded", "feasible"];
+    for (let h = 0; h < vectors.length; h++) {
+      v = rateVectorModel(p, vectors[h]);
+      checkNear([v.temporal.X, v.temporal.Y], coords[h]);
+      assertCond(v.uncalibrated === verdicts[h], "temporal verdict " + h);
+      if (verdicts[h] === "feasible") {
+        assertCond(Boolean(v.temporalWitness && v.temporalWitness.diagnosticsPass), "temporal witness " + h);
+      }
+    }
+    v = rateVectorModel(p, z);
+    assertCond(v.temporal.attainment === "notAttained", "excluded face attainment");
+    checkNear(v.temporal.supremum, 1);
+
+    v = rateVectorModel(p, c.map(u => 15 * u / 16));
+    assertCond(v.temporal.attainment === "attained", "balanced attainment");
+
+    p.frames = 4;
+    v = rateVectorModel(p, [15 / 8, 0, 0, 0]);
+    assertCond(v.uncalibrated === "excluded", "N=4 overlap excluded");
+
+    p.frames = 3; p.kernelKind = "ar1"; p.correlation = 1 / 4;
+    v = rateVectorModel(p, [21 / 4, -7 / 4, 0, 0]);
+    checkNear([v.temporal.X, v.temporal.Y], [7, 21 / 10]);
+    assertCond(v.uncalibrated === "feasible", "AR1 boundary feasible");
+    assertCond(Boolean(v.temporalWitness && v.temporalWitness.diagnosticsPass), "AR1 witness");
+
+    p.rho = 0;
+    v = rateVectorModel(p, [1, -1]);
+    assertCond(v.calibrated === "matchedOutside" && v.uncalibrated === "excluded", "AR1 matched excluded");
+
+    p.kernelKind = "white";
+    v = rateVectorModel(p, [1, -1]);
+    assertCond(v.uncalibrated === "whiteFeasible", "white feasible");
+    checkNear(v.whiteWitness.rateMinus.map((val, i) => val + v.whiteWitness.readoutMinus[i]), v.whiteWitness.commonDiagonal);
+    checkNear(v.whiteWitness.ratePlus.map((val, i) => val + v.whiteWitness.readoutPlus[i]), v.whiteWitness.commonDiagonal);
+
+    p = defaultParameters(); p.rho = 0;
+    q = diffusionModel(p);
+    assertCond(q.status === "identified", "matched identified");
+    checkNear(q.scaledChange, [0, 0]);
+    checkNear(q.widthTotal, 0);
+    checkNear(q.widthDifference, 0);
+
+    p = defaultParameters();
+    const t = temporalData(p, true);
+    const res = evaluateRequest({ mode: "vector", params: p, physicalChange: [t.unit, -t.unit, 0] });
+    checkNear(res.q.scaledChange, [1, -1, 0]);
+    checkNear(res.q.rateChange, [t.unit, -t.unit, 0]);
+
+    const shape = chartSamples(0, diffusionModel(defaultParameters()));
+    assertCond(shape.length > 0 && shape[0].length === 2, "shape samples");
+    const curves = chartSamples(4, diffusionModel(defaultParameters()));
+    assertCond(curves.length === 121 && curves[0].length === 5, "curve samples");
+    checkNear(curves[0], [0, 0, 0, 0, 0]);
+
+    return {
+      passed: true,
+      engine: "Standalone-JS-ExactPort",
+      schema: "diffusion-attribution/2",
+      message: "All 28 built-in mathematical regression checks passed."
+    };
+  }
+
+  return {
+    defaultParameters,
+    generateRings,
+    diffusionModel,
+    rateVectorModel,
+    evaluateRequest,
+    chartSamples,
+    temporalData,
+    regressionChecks
+  };
+})();
+</script>
+<script>
+"use strict";
+const Studio=(()=>{
+const base=window.MathEngine.defaultParameters();
+const rings=window.MathEngine.generateRings();
+const $=id=>document.getElementById(id);
+const finite=Number.isFinite;
+const green="#28685e",copper="#a65a34",ink="#1c3736",grid="#cadbd1";
+const titles=["Admissible rate changes","Equal-law witness","Rate-vector test","Temporal feasibility","Width laws"];
+const refs=["TWO SOURCES / CALIBRATED GEOMETRY","GAUSSIAN REALISATION","ARBITRARY SIGNED RATE CHANGES","UNKNOWN READOUT COVARIANCE","TOTAL AND BALANCED GROUP CONTRASTS"];
+const descriptions=[
+"Which changes in two diffusion rates can preserve a common recording law?",
+"Compare the two source-rate assignments, recording covariances and increment costs.",
+"Evaluate a proposed rate vector under calibrated and unknown readout covariance.",
+"Examine separate spectral demands, shared temporal restrictions and endpoint attainment.",
+"Compare the total-rate width with the difference between equally sized disjoint groups."
+];
+const fields=[
+["rho","Reference mismatch ρ",0,1],
+["fractionS","Total fraction s / wΣ",-1.3,1.3],
+["fractionT","Difference fraction t / wΔ",-1.3,1.3],
+["budget","Increment budget M",0.001,1000],
+["spacing","Sampling spacing Δ",0.001,1000],
+["exposureFraction","Exposure fraction τ / Δ",0.001,1],
+["frames","Number of frames N",3,16,1],
+["sources","Number of sources k",2,128,1],
+["group","Sources per group j",1,64,1],
+["correlation","AR(1) correlation b",0,1]
+];
+const sliders=["rho","fractionS","fractionT"];
+const cases=[[0.6,0,1],[0.6,1,0],[1/Math.sqrt(301),0,1],[0.6,0,1.18],[0,0,0]];
+let bridge=null,page=0,sequence=0,revision=0,timer=0;
+let pending=null,queued=false;
+let q=null,requestData=null,samples=null;
+let yaw=0.49,pitch=0.43,drag=null,axisMap=null,rayScale=0;
+const vectorPage=()=>page===2||page===3;
+function setText(id,value){$(id).textContent=value;}
+function message(value,error=false){
+setText("message",value);
+$("message").classList.toggle("error",error);
+}
+function fmt(value){
+if(Array.isArray(value))return "["+value.map(fmt).join(", ")+"]";
+if(value===null||value===undefined)return "n/a";
+if(typeof value==="number"){
+if(!finite(value))return "n/a";
+if(value===0)return "0";
+return String(Number(value.toPrecision(11)));
+}
+return String(value);
+}
+$("tabs").innerHTML=titles.map((v,i)=>`<button data-page="${i}">${v}</button>`).join("");
+$("fields").innerHTML=fields.map(([id,label,lo,hi,step="any"])=>{
+const attr=`min="${lo}" max="${hi}" step="${step}" value="${base[id]}"`;
+let s=`<div id="row_${id}"><label for="${id}">${label}</label>`;
+s+=`<input id="${id}" type="number" required ${attr}>`;
+if(sliders.includes(id))s+=`<input id="bar_${id}" type="range" aria-label="${label}" ${attr}>`;
+return s+"</div>";
+}).join("");
+function put(id,v){
+$(id).value=String(v);
+if(sliders.includes(id))$("bar_"+id).value=String(v);
+}
+function number(id){
+const el=$(id),v=el.valueAsNumber;
+if(!finite(v)||!el.validity.valid){
+const spec=fields.find(f=>f[0]===id);
+throw new Error("Check the value of "+(spec?spec[1]:id)+".");
+}
+return v;
+}
+function sync(){
+const two=page<2,vec=vectorPage();
+const alt=vec&&$("kernel").value!=="brownian";
+setText("heading",titles[page]);
+setText("reference",refs[page]);
+setText("description",descriptions[page]);
+document.querySelectorAll("[data-page]").forEach(el=>{
+const active=Number(el.dataset.page)===page;
+el.classList.toggle("active",active);
+el.setAttribute("aria-pressed",String(active));
+});
+$("presetBox").hidden=!two;
+$("row_fractionS").hidden=!two;
+$("row_fractionT").hidden=!two;
+$("row_sources").hidden=page!==4;
+$("row_group").hidden=page!==4;
+$("row_correlation").hidden=!vec||$("kernel").value!=="ar1";
+$("spacing").disabled=alt;
+$("exposureFraction").disabled=alt;
+const matched=$("rho").valueAsNumber===0;
+for(const id of ["fractionS","fractionT"]){
+$(id).disabled=matched;
+$("bar_"+id).disabled=matched;
+}
+const k=$("sources").valueAsNumber;
+if(Number.isInteger(k)&&k>=2&&k<=128)$("group").max=String(Math.floor(k/2));
+$("vectorBox").hidden=!vec;
+$("examples").hidden=page!==3;
+$("axisOption").hidden=page!==0;
+$("homeView").hidden=page!==0;
+$("inspect").hidden=page!==0;
+$("sendVector").hidden=!two;
+$("normalisedAxes").disabled=matched;
+setText("vectorLabel",$("units").value==="scaled"?"Normalised changes x in units of M / v*":"Physical source-coefficient changes d");
+}
+function parseVector(){
+const s=$("vector").value.trim().replace(/\u2212/g,"-");
+if(!s||s.split(",").some(w=>!w.trim()))throw new Error("Enter a number for every edge.");
+const a=s.split(/[,\s]+/);
+if(a.length<2||a.length>128)throw new Error("Enter between 2 and 128 changes.");
+return a.map(w=>{
+if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(w))throw new Error("Use finite decimal numbers or scientific notation.");
+const value=Number(w);
+if(!finite(value))throw new Error("A vector entry exceeds floating-point range.");
+if(value===0&&/[1-9]/.test(w.split(/[eE]/)[0]))throw new Error("A non-zero vector entry is below floating-point range.");
+return value;
+});
+}
+function capture(){
+const vec=vectorPage();
+const kind=vec?$("kernel").value:"brownian";
+const p={
+rho:number("rho"),
+budget:number("budget"),
+spacing:kind==="brownian"?number("spacing"):base.spacing,
+exposureFraction:kind==="brownian"?number("exposureFraction"):base.exposureFraction,
+frames:number("frames"),
+kernelKind:kind,
+correlation:kind==="ar1"?number("correlation"):base.correlation
+};
+if(kind==="ar1"&&(p.correlation<0||p.correlation>=1))throw new Error("The AR(1) correlation must satisfy 0 ≤ b < 1.");
+if(vec){
+const raw=parseVector();
+const req={mode:"vector",view:page,params:p};
+if($("units").value==="physical")req.physicalChange=raw;
+else req.change=raw;
+return req;
+}
+p.fractionS=page<2&&p.rho>0?number("fractionS"):0;
+p.fractionT=page<2&&p.rho>0?number("fractionT"):0;
+p.sources=page===4?number("sources"):2;
+p.group=page===4?number("group"):1;
+if(2*p.group>p.sources)throw new Error("The groups must be disjoint: 2j ≤ k.");
+return {mode:"model",view:page,params:p};
+}
+function busy(flag){
+$("go").disabled=!bridge||flag;
+$("test").disabled=!bridge||flag;
+$("save").disabled=!bridge||flag||!q;
+$("units").disabled=flag;
+}
+function fail(err,kind){
+if(kind==="calculate"){
+q=null;
+requestData=null;
+samples=null;
+$("output").hidden=true;
+}
+message(err.message||String(err),true);
+busy(false);
+}
+function downloadRecord(p,q,isVector){
+const record={
+  schema:"diffusion-attribution/2",
+  engine:"Standalone-JS-ExactPort",
+  timestamp:new Date().toISOString(),
+  mode:isVector?"vector":"model",
+  inputs:p,
+  result:q
+};
+const blob=new Blob([JSON.stringify(record,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=isVector?"diffusion_attribution_vector.json":"diffusion_attribution_model.json";
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function send(kind){
+if(!bridge)return;
+if(pending){
+if(kind==="calculate")queued=true;
+return;
+}
+try{
+let args={};
+if(kind==="calculate")args=capture();
+if(kind==="export"){
+if(!q||!requestData)throw new Error("Evaluate the experiment before exporting.");
+downloadRecord(requestData.params,q,requestData.mode==="vector");
+message("Experiment record exported as JSON.");
+return;
+}
+const seq=++sequence;
+pending={seq:seq,kind:kind,revision:revision,args:args};
+busy(true);
+message(kind==="selftest"?"Running mathematical regression checks...":"Calculating...");
+setTimeout(()=>{
+try{
+let answer={kind:"result",seq:seq};
+if(kind==="selftest"){
+const report=window.MathEngine.regressionChecks();
+answer={kind:"selftestResult",seq:seq,result:report};
+}else{
+const res=window.MathEngine.evaluateRequest(args);
+answer={kind:"result",seq:seq,result:res.q,samples:window.MathEngine.chartSamples(args.view||0,res.q)};
+}
+bridge.Data=JSON.stringify(answer);
+receive();
+}catch(err){
+bridge.Data=JSON.stringify({kind:"error",seq:seq,message:err.message||String(err)});
+receive();
+}
+},0);
+}catch(err){
+pending=null;
+fail(err,kind);
+}
+}
+function update(delay=0){
+clearTimeout(timer);
+queued=false;
+revision++;
+q=null;
+requestData=null;
+samples=null;
+axisMap=null;
+rayScale=0;
+drag=null;
+$("output").hidden=true;
+$("ray").hidden=true;
+setText("unit","");
+sync();
+if(!bridge)return;
+busy(true);
+message("Calculation pending...");
+timer=setTimeout(()=>send("calculate"),delay);
+}
+function receive(){
+const job=pending;
+if(!job)return;
+try{
+const raw=bridge.Data;
+const answer=typeof raw==="string"?JSON.parse(raw):raw;
+if(!answer||answer.seq!==job.seq||answer.kind===job.kind)return;
+pending=null;
+if(job.revision===revision){
+if(answer.kind==="error"){
+throw new Error(answer.message||"Calculation failed.");
+}else if(answer.kind==="result"){
+q=answer.result;
+requestData=job.args;
+samples=answer.samples||[];
+render();
+message("Calculation completed.");
+}else if(answer.kind==="saved"){
+message("Experiment record saved.");
+}else if(answer.kind==="cancelled"){
+message("Export cancelled.");
+}else if(answer.kind==="selftestResult"){
+message(answer.result.message+" ");
+}else{
+throw new Error("Unrecognised engine response.");
+}
+busy(false);
+}
+}catch(err){
+pending=null;
+if(job.revision===revision)fail(err,job.kind);
+}
+if(queued){
+queued=false;
+send("calculate");
+}
+}
+function row(name,value){
+const tr=$("results").insertRow();
+const th=document.createElement("th");
+th.scope="row";
+th.textContent=name;
+tr.appendChild(th);
+const td=tr.insertCell();
+td.textContent=fmt(value);
+if(value!==undefined&&value!==null)td.title=JSON.stringify(value);
+}
+function rows(items){
+for(const [name,value] of items)row(name,value);
+}
+function verdict(text,tone=""){
+$("status").className="status"+(tone?" "+tone:"");
+setText("status",text);
+}
+function line(points,colour=green,width=1,fill="none",dash="none"){
+const coords=points.map(p=>p[0]+","+p[1]).join(" ");
+return `<polyline points="${coords}" fill="${fill}" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
+}
+function dot(p,colour=ink,r=4,edge="white"){
+return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${colour}" stroke="${edge}" stroke-width="1.4"/>`;
+}
+function label(x,y,text){
+return `<text x="${x}" y="${y}" text-anchor="middle">${text}</text>`;
+}
+function chart(id,title,art,caption){
+setText("title"+id,title);
+$(id).innerHTML=art;
+$(id).setAttribute("aria-label",title);
+setText("caption"+id,caption);
+}
+function geometry(){
+const p=requestData.params;
+const r=p.rho,c=Math.cos(yaw),u=Math.sin(yaw);
+const cp=Math.cos(pitch),sp=Math.sin(pitch);
+const project=(s,t,z)=>[210+85*(t*c+s*u),195-130*cp*z-45*sp*(s*c-t*u)];
+let a="";
+for(const s of [-0.5,0,0.5])a+=line([project(s,-1.3,0),project(s,1.3,0)],grid,0.8);
+for(const t of [-1,0,1])a+=line([project(-0.65,t,0),project(0.65,t,0)],grid,0.8);
+rings.forEach((ring,i)=>{
+const z=(i+1)/rings.length;
+const pts=ring.map(v=>project(v[0],v[1],z));
+a+=line(pts,z<=r?"#82aa99":"#c1d5c8",0.95);
+});
+if(r>0){
+const pts=samples.map(v=>project(v[0]*q.widthSumScaled,v[1]*q.widthDifferenceScaled,r));
+a+=line(pts,copper,1.8,"#f1dfcc");
+a+=dot(project(q.s,q.t,r));
+}
+a+=dot(project(0,0,0),ink,2.5);
+a+=line([[25,200],[25,47]],green,1);
+a+=label(25,31,"ρ");
+a+=label(12,204,"0");
+a+=label(12,51,"1");
+a+=dot([25,200-153*r],copper,4);
+chart("A","Reference mismatch",a,"Drag the figure to rotate the family of calibrated sections.");
+const normal=$("normalisedAxes").checked&&r>0;
+const wx=135;
+const wy=r===0?0:(normal?78:wx*q.widthSumScaled/q.widthDifferenceScaled);
+const point=(s,t)=>[210+wx*t,124-wy*s];
+let b="";
+if(r>0&&wy>0){
+b+=line(samples.map(v=>point(v[0],v[1])),copper,1.8,"#f3e2d1");
+axisMap={wx:wx,wy:wy};
+}else{
+axisMap=null;
+b+=label(210,60,"Only the origin is admissible");
+}
+b+=line([[20,124],[395,124]],green,0.9);
+b+=line([[210,233],[210,19]],green,0.9);
+b+=label(402,129,normal?"t/wΔ":"t");
+b+=label(210,14,normal?"s/wΣ":"s");
+if(r>0){
+b+=dot(point(1,0),copper,3);
+b+=dot(point(0,1),copper,3);
+}
+b+=dot(r===0?[210,124]:point(p.fractionS,p.fractionT),ink,5);
+chart("B","Section at ρ = "+fmt(r),b,normal?"Intercept-normalised axes. Click to select a change.":"Common coordinate scale. Click to select a change.");
+}
+function heat(C,limit){
+const n=C.length,size=196,x0=92,y0=17,cell=size/n;
+let art="";
+for(let i=0;i<n;i++){
+for(let j=0;j<n;j++){
+const value=C[i][j];
+const alpha=limit===0?0:Math.min(1,Math.abs(value)/limit);
+const colour=value<0?copper:green;
+art+=`<rect x="${x0+j*cell}" y="${y0+i*cell}" width="${cell+0.1}" height="${cell+0.1}" fill="${colour}" fill-opacity="${alpha}"><title>Row ${i+1}, column ${j+1}: ${fmt(value)}</title></rect>`;
+}
+}
+art+=line([[x0,y0],[x0+size,y0],[x0+size,y0+size],[x0,y0+size],[x0,y0]],green,0.8);
+art+=line([[x0+size/2,y0],[x0+size/2,y0+size]],ink,1);
+art+=line([[x0,y0+size/2],[x0+size,y0+size/2]],ink,1);
+art+=label(x0+size/4,234,"Edge 1");
+art+=label(x0+3*size/4,234,"Edge 2");
+art+=label(48,y0+size/4,"Edge 1");
+art+=label(48,y0+3*size/4,"Edge 2");
+for(let i=0;i<50;i++){
+const v=1-2*i/49;
+art+=`<rect x="305" y="${32+3*i}" width="9" height="3.2" fill="${v<0?copper:green}" fill-opacity="${Math.abs(v)}"/>`;
+}
+art+=label(342,38,"+max");
+art+=label(335,111,"0");
+art+=label(342,184,"−max");
+return art;
+}
+function witness(){
+let maximum=0;
+for(const C of [q.covMinus,q.covPlus]){
+for(const r of C){
+for(const v of r)maximum=Math.max(maximum,Math.abs(v));
+}
+}
+const scale=" | Common scale ±"+fmt(maximum);
+chart("A","Model A: D⁻",heat(q.covMinus,maximum),"Source rates: "+fmt(q.rateMinus)+scale);
+chart("B","Model B: D⁺",heat(q.covPlus,maximum),"Source rates: "+fmt(q.ratePlus)+scale);
+}
+function bars(values){
+if(!Array.isArray(values)||values.length===0)return label(210,122,"No resolved spatial spectrum");
+const n=values.length;
+const m=Math.max(...values.map(Math.abs));
+let art=line([[40,120],[403,120]],green,1);
+const step=350/n,width=Math.min(42,step*0.72);
+for(let i=0;i<n;i++){
+const v=values[i];
+const x=46+(i+0.5)*step;
+const h=m===0?0:85*(v/m);
+if(Math.abs(h)<0.5){
+art+=dot([x,120],ink,1.5,ink);
+}else{
+art+=`<rect x="${x-width/2}" y="${h>0?120-h:120}" width="${width}" height="${Math.abs(h)}" fill="${v<0?copper:green}"><title>Index ${i+1}: ${fmt(v)}</title></rect>`;
+}
+if(n<=10||i===0||i===n-1)art+=label(x,229,String(i+1));
+}
+art+=label(210,17,"Maximum magnitude: "+fmt(m));
+if(m===0)art+=label(210,87,"All entries are zero");
+return art;
+}
+function temporalRegion(){
+const f=q.temporal,p=requestData.params;
+if(q.whiteKernel)return label(210,120,"White kernel: complementary readout");
+if(q.rho===0)return label(210,120,"Complete reference coverage");
+if(!finite(f.X)||!finite(f.Y))return label(210,120,"Temporal coordinates unavailable");
+const pt=(x,y)=>[38+42*x,219-24*y];
+let art="";
+for(let i=0;i<=8;i++){
+art+=line([pt(i,0),pt(i,8)],grid,0.7);
+art+=line([pt(0,i),pt(8,i)],grid,0.7);
+art+=label(pt(i,0)[0],237,String(i));
+art+=label(25,pt(0,i)[1]+4,String(i));
+}
+art+=line([pt(0,0),pt(7,0),pt(7,3),pt(6,6),pt(0,0)],"none",0,p.frames===3?"#e4efe5":"#e9edef");
+art+=line([pt(0,0),pt(6,6)],green,1.4);
+art+=line([pt(6,6),pt(7,3)],green,1.8,"none",p.frames===3?"none":"5 4");
+art+=line([pt(0,0),pt(7,0)],green,1.8);
+const brownian=q.kernelKind==="brownian";
+art+=line([pt(7,0),pt(7,3)],brownian?copper:green,2,"none",brownian||p.frames>3?"5 4":"none");
+art+=dot(pt(7,0),p.frames===3?green:"white",4,green);
+art+=dot(pt(7,3),p.frames===3&&!brownian?green:"white",4,brownian?copper:green);
+art+=dot(pt(6,6),p.frames===3?green:"white",4,green);
+art+=label(393,224,"X");
+art+=label(38,15,"Y");
+if(f.X<=8&&f.Y<=8){
+art+=line([pt(0,0),pt(f.X,f.Y)],ink,0.9,"none","3 4");
+art+=dot(pt(f.X,f.Y),ink,5);
+}else{
+art+=label(210,17,"Selected demand exceeds plotting range");
+}
+return art;
+}
+function widthPlot(contrast){
+const p=requestData.params;
+const index=contrast?2:1;
+const upper=index+2;
+const maximum=1.08*samples[samples.length-1][upper];
+if(!finite(maximum)||maximum<=0)return label(210,120,"Width scale unavailable");
+const pixel=(r,v)=>[46+345*r,217-180*(v/maximum)];
+let art="";
+for(let i=0;i<=4;i++){
+const r=i/4;
+art+=line([pixel(r,0),pixel(r,maximum)],grid,0.8);
+art+=label(pixel(r,0)[0],235,fmt(r));
+}
+art+=line([[46,24],[46,217],[392,217]],green,1);
+const colour=contrast?copper:green;
+const calibrated=samples.map(v=>pixel(v[0],v[index]));
+const bound=samples.map(v=>pixel(v[0],v[upper]));
+art+=line(calibrated,colour,2.4);
+art+=line(bound,colour,1.8,"none","6 4");
+const c=contrast?q.groupContrast:q.groupTotal;
+const b=contrast?q.uncalContrastUpper:q.uncalTotalUpper;
+art+=dot(pixel(p.rho,c),colour,4,colour);
+art+=dot(pixel(p.rho,b),"white",4,colour);
+art+=label(210,16,"Vertical scale: 0 to "+fmt(maximum));
+art+=label(210,253,"Reference mismatch ρ");
+return art;
+}
+function renderWidths(){
+const p=requestData.params;
+const exact=p.frames===3||p.rho===0;
+verdict("Balanced disjoint groups: k = "+p.sources+", j = "+p.group);
+const caption=p.frames===3?"Solid: calibrated. Dashed: exact three-frame unknown-readout width.":"Solid: calibrated. Dashed: unknown-readout upper bound.";
+chart("A","Total-rate width",widthPlot(false),caption);
+chart("B","Group-difference width",widthPlot(true),caption);
+rows([
+["Reference mismatch ρ",p.rho],
+["Source count k",p.sources],
+["Sources per group j",p.group],
+["Calibrated total width",q.groupTotal],
+["Calibrated difference width",q.groupContrast],
+["Difference / total",q.groupTotal>0?q.groupContrast/q.groupTotal:"Undefined at zero mismatch"]
+]);
+if(exact){
+row("Unknown-readout total width",q.uncalTotalExact);
+row("Unknown-readout difference width",q.uncalContrastExact);
+}else{
+rows([
+["Unknown total: lower bound",q.uncalTotalLower],
+["Unknown total: upper bound",q.uncalTotalUpper],
+["Unknown difference: lower bound",q.uncalContrastLower],
+["Unknown difference: upper bound",q.uncalContrastUpper],
+["Strict upper restriction",q.strictUpper?"Yes":"No"]
+]);
+}
+row("Total amplification bound",q.totalFactorUpper);
+row("Difference amplification bound",q.contrastFactorUpper);
+let note;
+if(p.rho===0)note="Matched Brownian references collapse both widths to zero.";
+else if(p.frames===3)note="The three-frame calculation uses separate temporal coefficients for the total and the balanced-group difference.";
+else note="The higher-frame calculation reports the supported lower and upper bounds. The three-frame upper expressions are not presented as exact higher-frame widths.";
+setText("interpretation",note);
+}
+function renderModel(){
+const names={inside:"Admissible",boundary:"On the calibrated boundary",outside:"Excluded by the calibrated budget",near:"Numerically unresolved boundary",identified:"Identified at matched references"};
+let tone=q.status==="outside"?"bad":q.status==="near"?"warn":"";
+const residual=Math.max(q.covarianceResidual,q.rateDifferenceResidual,q.spatialResidual);
+if(residual>1e-9&&tone!=="bad")tone="warn";
+verdict(names[q.status]||q.status,tone);
+if(page===0)geometry();
+else witness();
+rows([
+["Reference mismatch ρ",q.rho],
+["Normalised total change s",q.s],
+["Normalised difference change t",q.t],
+["Normalised source changes",q.scaledChange],
+["Physical source changes",q.d],
+["Calibrated budget ratio",q.gauge],
+["Independent spectral gauge",q.spectralGauge],
+["Gauge discrepancy",q.gaugeDiscrepancy],
+["Positive spectral mass",q.positiveSum],
+["Negative spectral mass",q.negativeSum],
+["Eigenvalues",q.eigenvalues],
+["Normalised total intercept",q.widthSumScaled],
+["Normalised difference intercept",q.widthDifferenceScaled],
+["Physical total width",q.widthTotal],
+["Physical difference width",q.widthDifference],
+["Exposure duration τ",q.tau],
+["Lag-one unit variance",q.v1],
+["Lag-two unit variance",q.v2],
+["Model A source rates",q.rateMinus],
+["Model B source rates",q.ratePlus],
+["Rate construction",q.rateConstruction],
+["Lag-one costs: A, B",q.lag1Cost],
+["Lag-two costs: A, B",q.lag2Cost],
+["Covariance residual",q.covarianceResidual],
+["Rate-difference residual",q.rateDifferenceResidual],
+["Spatial cancellation residual",q.spatialResidual],
+["Minimum source rate",q.minimumSourceRate],
+["Comparison tolerance",q.tolerance]
+]);
+let explanation;
+if(q.status==="outside"){
+explanation="Algebraic covariance cancellation does not establish admissibility because the calibrated disturbance budget is exceeded.";
+}else if(q.status==="near"){
+explanation="The numerical gauge lies close to the calibrated boundary. Exact membership has not been certified.";
+}else if(q.status==="identified"){
+explanation="Complete Brownian reference coverage collapses the calibrated difference section to the origin.";
+}else if(q.s===0&&q.t!==0){
+explanation="The two Gaussian constructions exchange the source rankings whilst preserving the total source rate.";
+}else{
+explanation="The calibrated construction compensates for the proposed source-rate difference through the disturbance covariance.";
+}
+if(residual>1e-9)explanation+=" Numerical precision requires attention. Inspect the individual residuals before relying on the reconstruction.";
+setText("interpretation",explanation);
+}
+function renderVector(){
+const p=requestData.params;
+const f=q.temporal;
+let tone="";
+if(q.uncalibrated==="excluded")tone="bad";
+else if(["near","undecided"].includes(q.uncalibrated)||q.calibrated==="near"||q.pairWarning)tone="warn";
+verdict("Calibrated: "+q.calibrated+" | Unknown readout: "+q.uncalibrated,tone);
+chart("A","Signed spatial spectrum",bars(q.eigenvalues),"Positive eigenvalues are green. Negative eigenvalues are copper.");
+if(page===2){
+chart("B","Physical rate changes",bars(q.rateChange),"One signed physical coefficient per edge.");
+}else{
+const cap=p.frames===3?"Selected three-frame temporal criterion.":"Three-frame outer restrictions only. Higher-frame constraints may also apply.";
+chart("B","Temporal spectral demands",temporalRegion(),cap);
+}
+rows([
+["Number of sources",q.sourceCount],
+["Reference mismatch ρ",q.rho],
+["Temporal kernel",q.kernelKind],
+["Normalised changes",q.scaledChange],
+["Physical changes",q.rateChange],
+["Lag-one unit variance",q.v1],
+["Unit-source variance v*",q.vStar],
+["Positive spectral mass",q.positiveSum],
+["Negative spectral mass",q.negativeSum],
+["Calibrated gauge",q.gauge],
+["Minimum calibrated budget",q.calibrated==="matchedOutside"?"No finite budget":q.minimumBudget],
+["Calibrated radial multiplier",q.radialKind==="unbounded"?"Unbounded":q.radialKind==="overflow"?"Beyond range":q.radius],
+["Boundary tolerance",q.tolerance],
+["Unknown-readout decision",q.uncalibrated],
+["Decision code",f.reason],
+["Temporal factor",f.factor],
+["Larger temporal demand X",f.X],
+["Smaller temporal demand Y",f.Y],
+["Shared demand 3X + Y",f.joint],
+["Temporal radial bound",f.upper],
+["Temporal radial supremum",f.supremum],
+["Attainment",f.attainment]
+]);
+if(q.witness&&q.witness.rateMinus){
+const w=q.witness;
+rows([
+["Calibrated source rates A",w.rateMinus],
+["Calibrated source rates B",w.ratePlus],
+["Calibrated lag-one costs",w.lag1Cost],
+["Calibrated lag-two costs",w.lag2Cost],
+["Edge covariance residual",w.relativeResidual],
+["Rate residual",w.rateDifferenceResidual],
+["Spatial residual",w.spatialResidual]
+]);
+}
+if(q.temporalWitness&&q.temporalWitness.rateMinus){
+const w=q.temporalWitness;
+rows([
+["Temporal source rates A",w.rateMinus],
+["Temporal source rates B",w.ratePlus],
+["Temporal lag-one costs",w.lag1Cost],
+["Temporal lag-two costs",w.lag2Cost],
+["Temporal budget ratio",w.budgetRatio],
+["Positive temporal residual",w.positiveTemporalResidual],
+["Negative temporal residual",w.negativeTemporalResidual],
+["Maximum factor residual",w.maximumFactorResidual],
+["Temporal diagnostics",w.diagnosticsPass?"Within diagnostic tolerance":"Inspect numerical factors"]
+]);
+}
+if(q.whiteWitness&&q.whiteWitness.rateMinus){
+const w=q.whiteWitness;
+rows([
+["White-source variances A",w.rateMinus],
+["White-readout variances A",w.readoutMinus],
+["White-source variances B",w.ratePlus],
+["White-readout variances B",w.readoutPlus],
+["Common recorded variances",w.commonDiagonal],
+["Disturbance costs",w.disturbanceCost]
+]);
+}
+const explanations={
+white:"Independent unknown white readout can absorb the source-variance change, including at complete reference coverage.",
+zero:"The zero change is feasible under both readout assumptions.",
+matched:"The matched-reference criterion excludes the non-zero change for the selected non-white kernel.",
+cap:"The larger temporal demand exceeds its upper bound.",
+joint:"The shared temporal demand exceeds its permitted bound.",
+face:"The Brownian vertical boundary with non-zero opposite-sign spectral mass is excluded by the temporal criterion.",
+overlap:"The additional overlapping-window restriction excludes equality for this Brownian record.",
+near:"An exact numerical boundary decision has not been certified.",
+threeBrownian:"The proposed change satisfies the implemented three-frame Brownian temporal criterion.",
+threeAR:"The proposed change satisfies the implemented stationary AR(1) three-frame criterion.",
+calibrated:"The calibrated construction remains feasible when the readout covariance is unknown.",
+fullExposure:"A sufficient exposure-invariant construction is available.",
+sdp:"The implemented bounds do not decide the full higher-frame temporal problem. A complete temporal feasibility calculation would be required."
+};
+let explanation=explanations[f.reason]||"Inspect the temporal calculation.";
+if(q.pairWarning)explanation+=" "+q.pairWarning;
+if(f.attainment==="notAttained")explanation+=" The computed supremum is not itself an admissible endpoint.";
+if(f.attainment==="uncertain")explanation+=" Endpoint attainment remains numerically unresolved.";
+setText("interpretation",explanation);
+rayScale=0;
+if(page===2&&q.rho>0&&finite(q.radius)&&q.radius>0){
+rayScale=q.radius;
+setText("ray","Move to calibrated boundary");
+}else if(page===3&&p.frames===3&&q.rho>0&&finite(f.supremum)&&f.supremum>0){
+if(f.attainment==="attained"){
+rayScale=f.supremum;
+setText("ray","Move to temporal boundary");
+}else if(["notAttained","uncertain"].includes(f.attainment)){
+rayScale=0.999*f.supremum;
+setText("ray","Approach 99.9% of supremum");
+}
+}
+$("ray").hidden=!(finite(rayScale)&&rayScale>0);
+}
+function render(){
+if(!q||!requestData)return;
+const p=requestData.params;
+$("results").textContent="";
+$("ray").hidden=true;
+setText("unit",(vectorPage()?"Rate unit M / v* = ":"Rate unit M / v₂ = ")+fmt(q.rateUnit));
+row("Increment budget M",p.budget);
+row("Frames N",p.frames);
+row("Rate unit",q.rateUnit);
+if(p.kernelKind==="brownian"){
+row("Sampling spacing Δ",p.spacing);
+row("Exposure fraction τ / Δ",p.exposureFraction);
+}else if(p.kernelKind==="ar1"){
+row("AR(1) correlation b",p.correlation);
+}
+if(vectorPage())renderVector();
+else if(page===4)renderWidths();
+else renderModel();
+$("output").hidden=false;
+setText("engine","MATLAB");
+}
+function setVector(values){
+$("vector").value=values.map(String).join(", ");
+$("units").value="scaled";
+update();
+}
+function configureTemporal(example){
+put("rho",1);
+put("budget",1);
+put("spacing",1);
+put("frames",3);
+put("exposureFraction",3/8);
+$("kernel").value="brownian";
+$("preset").selectedIndex=5;
+const c=[1,1,-1,-1];
+const z=[63/32,-21/32,0,0];
+const choices={
+axial:[15/8,0,0,0],
+balanced:c.map(v=>15*v/16),
+shared:c,
+face:z,
+half:z.map(v=>v/2),
+arFace:[21/4,-7/4,0,0]
+};
+if(example==="arFace"){
+$("kernel").value="ar1";
+put("correlation",0.25);
+}
+setVector(choices[example]);
+}
+document.querySelectorAll("[data-page]").forEach(el=>{
+el.onclick=()=>{
+page=Number(el.dataset.page);
+update();
+};
+});
+for(const [id] of fields){
+$(id).addEventListener("input",()=>{
+if(sliders.includes(id)){
+$("preset").selectedIndex=5;
+if(finite($(id).valueAsNumber))$("bar_"+id).value=$(id).value;
+}
+if(id==="sources"){
+const k=$("sources").valueAsNumber;
+if(Number.isInteger(k)&&k>=2&&k<=128){
+const maximum=Math.floor(k/2);
+$("group").max=String(maximum);
+if($("group").valueAsNumber>maximum)put("group",maximum);
+}
+}
+update(190);
+});
+}
+for(const id of sliders){
+$("bar_"+id).addEventListener("input",e=>{
+put(id,e.target.value);
+$("preset").selectedIndex=5;
+update(70);
+});
+}
+$("preset").onchange=()=>{
+const chosen=cases[$("preset").selectedIndex];
+if(chosen)sliders.forEach((id,i)=>put(id,chosen[i]));
+update();
+};
+$("kernel").onchange=()=>update();
+$("vector").oninput=()=>update(350);
+$("vector").onkeydown=e=>{
+if(e.key==="Enter"){
+e.preventDefault();
+update();
+}
+};
+$("units").onchange=()=>{
+if(q&&vectorPage()){
+const a=$("units").value==="physical"?q.rateChange:q.scaledChange;
+$("vector").value=a.map(String).join(", ");
+}
+update();
+};
+$("transfer").onclick=()=>setVector([1,-1,0]);
+$("mixed").onclick=()=>setVector([0.25,-0.1875,0.0625,-0.03125]);
+$("whiteCase").onclick=()=>{
+put("rho",0);
+$("kernel").value="white";
+$("preset").selectedIndex=5;
+setVector([1,-1]);
+};
+document.querySelectorAll("[data-example]").forEach(el=>{
+el.onclick=()=>configureTemporal(el.dataset.example);
+});
+$("inspect").onclick=()=>{
+page=1;
+update();
+};
+$("sendVector").onclick=()=>{
+if(!q)return;
+const x=q.scaledChange.slice();
+$("kernel").value="brownian";
+page=2;
+setVector(x);
+};
+$("ray").onclick=()=>{
+if(!q||!requestData||!finite(rayScale)||rayScale<=0)return;
+try{
+const raw=requestData.physicalChange||requestData.change;
+const values=raw.map(v=>{
+const y=v*rayScale;
+if(!finite(y)||(v!==0&&y===0))throw new Error("Radial scaling exceeds representable numerical range.");
+return y;
+});
+$("vector").value=values.map(String).join(", ");
+update();
+}catch(err){message(err.message,true);}
+};
+$("normalisedAxes").onchange=()=>{
+if(page===0&&q)geometry();
+};
+$("homeView").onclick=()=>{
+yaw=0.49;
+pitch=0.43;
+if(page===0&&q)geometry();
+};
+$("A").addEventListener("pointerdown",e=>{
+if(page!==0||!q||e.button!==0)return;
+drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch};
+$("A").setPointerCapture(e.pointerId);
+});
+$("A").addEventListener("pointermove",e=>{
+if(!drag||e.pointerId!==drag.id||page!==0||!q)return;
+yaw=drag.yaw+(e.clientX-drag.x)*0.009;
+pitch=Math.max(0.1,Math.min(0.8,drag.pitch-(e.clientY-drag.y)*0.006));
+geometry();
+});
+for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
+$("A").addEventListener(eventName,()=>{drag=null;});
+}
+$("B").addEventListener("click",e=>{
+if(page!==0||!q||!axisMap)return;
+const svg=$("B");
+const matrix=svg.getScreenCTM();
+if(!matrix)return;
+const point=svg.createSVGPoint();
+point.x=e.clientX;
+point.y=e.clientY;
+const local=point.matrixTransform(matrix.inverse());
+const fs=(124-local.y)/axisMap.wy;
+const ft=(local.x-210)/axisMap.wx;
+if(!finite(fs)||!finite(ft)||Math.abs(fs)>1.3||Math.abs(ft)>1.3){
+message("Select a point within 1.30 intercepts on both axes.",true);
+return;
+}
+put("fractionS",fs);
+put("fractionT",ft);
+$("preset").selectedIndex=5;
+update();
+});
+$("reset").onclick=()=>{
+for(const [id] of fields)put(id,base[id]);
+$("group").max="1";
+$("preset").selectedIndex=0;
+$("kernel").value=base.kernelKind;
+$("units").value="scaled";
+$("vector").value="1, -1, 0";
+$("normalisedAxes").checked=false;
+yaw=0.49;
+pitch=0.43;
+drag=null;
+update();
+};
+$("go").onclick=()=>update();
+$("save").onclick=()=>{
+if(q&&requestData)send("export");
+};
+$("test").onclick=()=>send("selftest");
+function connect(){
+bridge={Data:null};
+setText("engine","Standalone browser engine | Exact port of MATLAB v1.0.2");
+update();
+}
+sync();
+busy(true);
+return {connect:connect};
+})();
+function setup(){Studio.connect();}
+document.addEventListener("DOMContentLoaded",setup);
+if(document.readyState!=="loading")setup();
+</script>
+</body>
+</html>
