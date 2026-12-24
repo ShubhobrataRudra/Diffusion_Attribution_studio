@@ -7,16 +7,16 @@
 <meta name="studio-engine" content="Standalone-JS-ExactPort">
 <title>Diffusion Attribution Studio | Shubhobrata Rudra</title>
 <style>
-:root{--deep:#173e39;--teal:#28665b;--ink:#183a35;--muted:#5c746d;--paper:#f3f4ef;--line:#cbd9cf;--pale:#e7f1e8;--copper:#a55732;--sand:#f8e9dc;}
+:root{--deep:#143734;--teal:#1e4e4a;--ink:#183432;--muted:#526b68;--paper:#f4f6f5;--line:#c9d8d5;--pale:#dce8e5;--copper:#a25b35;--sand:#f4e4d3;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--deep);color:white;padding:21px 3.5%;border-bottom:3px solid #b79b77}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--deep);color:white;padding:21px 3.5%;border-bottom:3px solid var(--copper)}
 h1,h2,h3,p{margin:0}
 header h1{font:normal 30px Georgia,serif;letter-spacing:-.5px}
 header p{font-size:12px;color:#c8ded4;margin-top:5px}
 .credit{text-align:right;font:17px Georgia,serif}
-.credit small{display:block;color:#c6ddd2;font:10px Arial,sans-serif;letter-spacing:2px;margin-bottom:5px}
+.credit small{display:block;color:#c6ddd2;font:12px Arial,sans-serif;margin-bottom:5px}
 nav{display:flex;gap:20px;overflow-x:auto;background:white;padding:0 3.5%;border-bottom:1px solid var(--line)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;padding:8px 12px;background:white;border:1px solid #b9cbbf;border-radius:5px;font-size:12px;font-weight:600}
@@ -44,7 +44,7 @@ input[type=checkbox]{accent-color:var(--teal)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row label{flex:1;min-width:145px}
 .small{font-size:12px;color:var(--muted)}
-.ref{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--teal)}
+.ref{font-size:13px;font-weight:600;color:var(--teal)}
 .rule{height:1px;background:var(--line);margin:16px 0}
 .card{padding:16px 18px;margin-bottom:14px}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -57,12 +57,14 @@ svg text{font:12px "Segoe UI",Arial,sans-serif;fill:#486761}
 .status.warn{background:#fff4d8;border-color:#c6a460}
 #message{font-size:12px;min-height:20px;margin:11px 0;color:var(--muted);overflow-wrap:anywhere}
 #message.error{color:#9e4124;font-weight:600}
+#output,button{transition:opacity .15s .08s}
+#output.stale{opacity:.55}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin-top:9px}
 th,td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #e1e9e1;padding:8px 10px}
 th{width:41%;font-weight:500;color:var(--muted)}
 td{font-family:Consolas,monospace}
 tr:last-child th,tr:last-child td{border-bottom:0}
-footer{border-top:1px solid var(--line);padding:16px 3.5%;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+footer{border-top:1px solid var(--line);padding:16px 3.5%;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 footer cite{font:italic 14px Georgia,serif}
 @media(max-width:1050px){main{grid-template-columns:225px minmax(0,1fr);gap:15px}.charts{grid-template-columns:1fr}.charts svg{max-height:330px}}
 @media(max-width:720px){main{grid-template-columns:1fr;padding:14px}header h1{font-size:22px}.credit{font-size:13px}nav{gap:12px}section h1{font-size:32px}aside{padding:13px}.charts{grid-template-columns:1fr}}
@@ -71,8 +73,8 @@ footer cite{font:italic 14px Georgia,serif}
 <body>
 <header>
 <div><h1>Diffusion Attribution Studio</h1>
-<p>Gaussian identification bounds in cyclic relative measurements</p></div>
-<div class="credit"><small>AUTHOR</small>Shubhobrata Rudra</div>
+<p>How far can diffusion rates change without the recordings showing it?</p></div>
+<div class="credit"><small>Author</small>Shubhobrata Rudra</div>
 </header>
 <nav id="tabs" aria-label="Views"></nav>
 <main>
@@ -135,9 +137,9 @@ footer cite{font:italic 14px Georgia,serif}
 <button data-example="half">Half contraction</button>
 <button data-example="arFace">AR(1) boundary</button>
 </div>
-<p class="small" style="margin-top:10px">Enter between 2 and 128 finite signed numbers, separated by commas or spaces.</p>
+<p class="small" style="margin-top:10px">Enter 2 to 128 numbers, one per source, separated by commas or spaces.</p>
 </div>
-<div id="message" role="status" aria-live="polite">Initialising standalone numerical engine...</div>
+<div id="message" role="status" aria-live="polite">Starting…</div>
 <div id="output" hidden>
 <div class="status" id="status"></div>
 <div class="charts">
@@ -1285,15 +1287,15 @@ const base=window.MathEngine.defaultParameters();
 const rings=window.MathEngine.generateRings();
 const $=id=>document.getElementById(id);
 const finite=Number.isFinite;
-const green="#28685e",copper="#a65a34",ink="#1c3736",grid="#cadbd1";
+const green="#1e4e4a",copper="#a25b35",ink="#183432",grid="#c9d8d5";
 const titles=["Admissible rate changes","Equal-law witness","Rate-vector test","Temporal feasibility","Width laws"];
-const refs=["TWO SOURCES / CALIBRATED GEOMETRY","GAUSSIAN REALISATION","ARBITRARY SIGNED RATE CHANGES","UNKNOWN READOUT COVARIANCE","TOTAL AND BALANCED GROUP CONTRASTS"];
+const refs=["Two sources, readout covariance known","The two models side by side","Up to 128 sources, any change","Readout covariance unknown","The total, and two equal groups"];
 const descriptions=[
-"Which changes in two diffusion rates can preserve a common recording law?",
-"Compare the two source-rate assignments, recording covariances and increment costs.",
-"Evaluate a proposed rate vector under calibrated and unknown readout covariance.",
-"Examine separate spectral demands, shared temporal restrictions and endpoint attainment.",
-"Compare the total-rate width with the difference between equally sized disjoint groups."
+"Which changes in the two rates could stay hidden from the recordings? The shaded shape holds them all.",
+"Two sets of rates, one recording law. Compare their covariances and what each costs the budget.",
+"Type in any change to the rates. See whether it could stay hidden, with the readout covariance known or unknown.",
+"A hidden change makes two demands on the budget, X and Y. This view checks whether both can be met at once.",
+"As the mismatch ρ shrinks, the total is pinned down faster than the difference between two equal groups."
 ];
 const fields=[
 ["rho","Reference mismatch ρ",0,1],
@@ -1329,6 +1331,8 @@ return String(Number(value.toPrecision(11)));
 }
 return String(value);
 }
+// four figures for captions; the table and the export keep full precision
+function brief(v){return Array.isArray(v)?"["+v.map(brief).join(", ")+"]":fmt(finite(v)?Number(v.toPrecision(4)):v);}
 $("tabs").innerHTML=titles.map((v,i)=>`<button data-page="${i}">${v}</button>`).join("");
 $("fields").innerHTML=fields.map(([id,label,lo,hi,step="any"])=>{
 const attr=`min="${lo}" max="${hi}" step="${step}" value="${base[id]}"`;
@@ -1345,7 +1349,7 @@ function number(id){
 const el=$(id),v=el.valueAsNumber;
 if(!finite(v)||!el.validity.valid){
 const spec=fields.find(f=>f[0]===id);
-throw new Error("Check the value of "+(spec?spec[1]:id)+".");
+throw new Error((spec?spec[1]:id)+" should be "+(el.step==="1"?"a whole number ":"")+"between "+el.min+" and "+el.max+".");
 }
 return v;
 }
@@ -1390,7 +1394,7 @@ if(!s||s.split(",").some(w=>!w.trim()))throw new Error("Enter a number for every
 const a=s.split(/[,\s]+/);
 if(a.length<2||a.length>128)throw new Error("Enter between 2 and 128 changes.");
 return a.map(w=>{
-if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(w))throw new Error("Use finite decimal numbers or scientific notation.");
+if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(w))throw new Error("Use plain numbers, such as -0.25 or 2.5e-3.");
 const value=Number(w);
 if(!finite(value))throw new Error("A vector entry exceeds floating-point range.");
 if(value===0&&/[1-9]/.test(w.split(/[eE]/)[0]))throw new Error("A non-zero vector entry is below floating-point range.");
@@ -1436,6 +1440,7 @@ q=null;
 requestData=null;
 samples=null;
 $("output").hidden=true;
+setText("unit","");
 }
 message(err.message||String(err),true);
 busy(false);
@@ -1471,13 +1476,13 @@ if(kind==="calculate")args=capture();
 if(kind==="export"){
 if(!q||!requestData)throw new Error("Evaluate the experiment before exporting.");
 downloadRecord(requestData.params,q,requestData.mode==="vector");
-message("Experiment record exported as JSON.");
+message("Record saved as a JSON file.");
 return;
 }
 const seq=++sequence;
 pending={seq:seq,kind:kind,revision:revision,args:args};
 busy(true);
-message(kind==="selftest"?"Running mathematical regression checks...":"Calculating...");
+if(kind==="selftest")message("Running the engine's built-in checks…");
 setTimeout(()=>{
 try{
 let answer={kind:"result",seq:seq};
@@ -1510,13 +1515,10 @@ samples=null;
 axisMap=null;
 rayScale=0;
 drag=null;
-$("output").hidden=true;
-$("ray").hidden=true;
-setText("unit","");
+$("output").classList.add("stale");
 sync();
 if(!bridge)return;
 busy(true);
-message("Calculation pending...");
 timer=setTimeout(()=>send("calculate"),delay);
 }
 function receive(){
@@ -1535,7 +1537,7 @@ q=answer.result;
 requestData=job.args;
 samples=answer.samples||[];
 render();
-message("Calculation completed.");
+message("Up to date.");
 }else if(answer.kind==="saved"){
 message("Experiment record saved.");
 }else if(answer.kind==="cancelled"){
@@ -1600,11 +1602,11 @@ for(const t of [-1,0,1])a+=line([project(-0.65,t,0),project(0.65,t,0)],grid,0.8)
 rings.forEach((ring,i)=>{
 const z=(i+1)/rings.length;
 const pts=ring.map(v=>project(v[0],v[1],z));
-a+=line(pts,z<=r?"#82aa99":"#c1d5c8",0.95);
+a+=line(pts,z<=r?"#7f9f9b":"#c3d3d0",0.95);
 });
 if(r>0){
 const pts=samples.map(v=>project(v[0]*q.widthSumScaled,v[1]*q.widthDifferenceScaled,r));
-a+=line(pts,copper,1.8,"#f1dfcc");
+a+=line(pts,copper,1.8,"#f4e4d3");
 a+=dot(project(q.s,q.t,r));
 }
 a+=dot(project(0,0,0),ink,2.5);
@@ -1613,14 +1615,14 @@ a+=label(25,31,"ρ");
 a+=label(12,204,"0");
 a+=label(12,51,"1");
 a+=dot([25,200-153*r],copper,4);
-chart("A","Reference mismatch",a,"Drag the figure to rotate the family of calibrated sections.");
+chart("A","Reference mismatch",a,"One outline for each mismatch ρ. Drag to turn the figure.");
 const normal=$("normalisedAxes").checked&&r>0;
 const wx=135;
 const wy=r===0?0:(normal?78:wx*q.widthSumScaled/q.widthDifferenceScaled);
 const point=(s,t)=>[210+wx*t,124-wy*s];
 let b="";
 if(r>0&&wy>0){
-b+=line(samples.map(v=>point(v[0],v[1])),copper,1.8,"#f3e2d1");
+b+=line(samples.map(v=>point(v[0],v[1])),copper,1.8,"#f4e4d3");
 axisMap={wx:wx,wy:wy};
 }else{
 axisMap=null;
@@ -1635,7 +1637,7 @@ b+=dot(point(1,0),copper,3);
 b+=dot(point(0,1),copper,3);
 }
 b+=dot(r===0?[210,124]:point(p.fractionS,p.fractionT),ink,5);
-chart("B","Section at ρ = "+fmt(r),b,normal?"Intercept-normalised axes. Click to select a change.":"Common coordinate scale. Click to select a change.");
+chart("B","Section at ρ = "+brief(r),b,normal?"Axes scaled to their intercepts. Click to choose a change.":"Both axes share one scale. Click to choose a change.");
 }
 function heat(C,limit){
 const n=C.length,size=196,x0=92,y0=17,cell=size/n;
@@ -1671,9 +1673,9 @@ for(const r of C){
 for(const v of r)maximum=Math.max(maximum,Math.abs(v));
 }
 }
-const scale=" | Common scale ±"+fmt(maximum);
-chart("A","Model A: D⁻",heat(q.covMinus,maximum),"Source rates: "+fmt(q.rateMinus)+scale);
-chart("B","Model B: D⁺",heat(q.covPlus,maximum),"Source rates: "+fmt(q.ratePlus)+scale);
+const scale=". Colour scale ±"+brief(maximum)+", the same for both models.";
+chart("A","Model A: D⁻",heat(q.covMinus,maximum),"Source rates "+brief(q.rateMinus)+scale);
+chart("B","Model B: D⁺",heat(q.covPlus,maximum),"Source rates "+brief(q.ratePlus)+scale);
 }
 function bars(values){
 if(!Array.isArray(values)||values.length===0)return label(210,122,"No resolved spatial spectrum");
@@ -1692,7 +1694,7 @@ art+=`<rect x="${x-width/2}" y="${h>0?120-h:120}" width="${width}" height="${Mat
 }
 if(n<=10||i===0||i===n-1)art+=label(x,229,String(i+1));
 }
-art+=label(210,17,"Maximum magnitude: "+fmt(m));
+art+=label(210,17,"Largest magnitude: "+brief(m));
 if(m===0)art+=label(210,87,"All entries are zero");
 return art;
 }
@@ -1709,7 +1711,7 @@ art+=line([pt(0,i),pt(8,i)],grid,0.7);
 art+=label(pt(i,0)[0],237,String(i));
 art+=label(25,pt(0,i)[1]+4,String(i));
 }
-art+=line([pt(0,0),pt(7,0),pt(7,3),pt(6,6),pt(0,0)],"none",0,p.frames===3?"#e4efe5":"#e9edef");
+art+=line([pt(0,0),pt(7,0),pt(7,3),pt(6,6),pt(0,0)],"none",0,p.frames===3?"#dce8e5":"#e9edef");
 art+=line([pt(0,0),pt(6,6)],green,1.4);
 art+=line([pt(6,6),pt(7,3)],green,1.8,"none",p.frames===3?"none":"5 4");
 art+=line([pt(0,0),pt(7,0)],green,1.8);
@@ -1751,15 +1753,15 @@ const c=contrast?q.groupContrast:q.groupTotal;
 const b=contrast?q.uncalContrastUpper:q.uncalTotalUpper;
 art+=dot(pixel(p.rho,c),colour,4,colour);
 art+=dot(pixel(p.rho,b),"white",4,colour);
-art+=label(210,16,"Vertical scale: 0 to "+fmt(maximum));
+art+=label(210,16,"Vertical scale: 0 to "+brief(maximum));
 art+=label(210,253,"Reference mismatch ρ");
 return art;
 }
 function renderWidths(){
 const p=requestData.params;
 const exact=p.frames===3||p.rho===0;
-verdict("Balanced disjoint groups: k = "+p.sources+", j = "+p.group);
-const caption=p.frames===3?"Solid: calibrated. Dashed: exact three-frame unknown-readout width.":"Solid: calibrated. Dashed: unknown-readout upper bound.";
+verdict("k = "+p.sources+" sources, compared as two groups of j = "+p.group);
+const caption=p.frames===3?"Solid line: readout known. Dashed line: readout unknown, exact for three frames.":"Solid line: readout known. Dashed line: an upper limit when it is unknown.";
 chart("A","Total-rate width",widthPlot(false),caption);
 chart("B","Group-difference width",widthPlot(true),caption);
 rows([
@@ -1785,13 +1787,13 @@ rows([
 row("Total amplification bound",q.totalFactorUpper);
 row("Difference amplification bound",q.contrastFactorUpper);
 let note;
-if(p.rho===0)note="Matched Brownian references collapse both widths to zero.";
-else if(p.frames===3)note="The three-frame calculation uses separate temporal coefficients for the total and the balanced-group difference.";
-else note="The higher-frame calculation reports the supported lower and upper bounds. The three-frame upper expressions are not presented as exact higher-frame widths.";
+if(p.rho===0)note="The references cover the whole field response, so both widths are zero.";
+else if(p.frames===3)note="With three frames, both widths are exact. Not knowing the readout covariance widens the total more than the difference.";
+else note="With more than three frames, this page gives bounds rather than exact widths. The true width always lies below the dashed line.";
 setText("interpretation",note);
 }
 function renderModel(){
-const names={inside:"Admissible",boundary:"On the calibrated boundary",outside:"Excluded by the calibrated budget",near:"Numerically unresolved boundary",identified:"Identified at matched references"};
+const names={inside:"Could stay hidden: within the budget",boundary:"Could stay hidden, but only just: exactly on the budget",outside:"Excluded: hiding it would cost more than the budget",near:"Too close to the boundary to call",identified:"Nothing can hide: the references cover the field response"};
 let tone=q.status==="outside"?"bad":q.status==="near"?"warn":"";
 const residual=Math.max(q.covarianceResidual,q.rateDifferenceResidual,q.spatialResidual);
 if(residual>1e-9&&tone!=="bad")tone="warn";
@@ -1830,17 +1832,17 @@ rows([
 ]);
 let explanation;
 if(q.status==="outside"){
-explanation="Algebraic covariance cancellation does not establish admissibility because the calibrated disturbance budget is exceeded.";
+explanation="The two covariances still match, but hiding this change would take more disturbance than the budget allows.";
 }else if(q.status==="near"){
-explanation="The numerical gauge lies close to the calibrated boundary. Exact membership has not been certified.";
+explanation="This change is so close to the boundary that rounding could decide it either way.";
 }else if(q.status==="identified"){
-explanation="Complete Brownian reference coverage collapses the calibrated difference section to the origin.";
+explanation="The references cover the whole field response, so any change in the two rates would show in the recordings.";
 }else if(q.s===0&&q.t!==0){
-explanation="The two Gaussian constructions exchange the source rankings whilst preserving the total source rate.";
+explanation="The two models swap the rates and keep the total. Their recordings follow the same law, so the data cannot say which source diffuses faster.";
 }else{
-explanation="The calibrated construction compensates for the proposed source-rate difference through the disturbance covariance.";
+explanation="The disturbance can make up for this change, so both sets of rates give the same recording law.";
 }
-if(residual>1e-9)explanation+=" Numerical precision requires attention. Inspect the individual residuals before relying on the reconstruction.";
+if(residual>1e-9)explanation+=" Some residuals are larger than usual. Check them in the table before relying on this result.";
 setText("interpretation",explanation);
 }
 function renderVector(){
@@ -1849,12 +1851,13 @@ const f=q.temporal;
 let tone="";
 if(q.uncalibrated==="excluded")tone="bad";
 else if(["near","undecided"].includes(q.uncalibrated)||q.calibrated==="near"||q.pairWarning)tone="warn";
-verdict("Calibrated: "+q.calibrated+" | Unknown readout: "+q.uncalibrated,tone);
-chart("A","Signed spatial spectrum",bars(q.eigenvalues),"Positive eigenvalues are green. Negative eigenvalues are copper.");
+const plain={inside:"feasible",boundary:"feasible, exactly on the boundary",outside:"excluded",identified:"feasible",matchedOutside:"excluded",feasible:"feasible",excluded:"excluded",near:"too close to call",undecided:"not settled by these bounds",whiteFeasible:"feasible"};
+verdict("Readout known: "+plain[q.calibrated]+". Readout unknown: "+plain[q.uncalibrated]+".",tone);
+chart("A","Signed spatial spectrum",bars(q.eigenvalues),"Teal is positive, copper is negative.");
 if(page===2){
-chart("B","Physical rate changes",bars(q.rateChange),"One signed physical coefficient per edge.");
+chart("B","Physical rate changes",bars(q.rateChange),"One bar for each source.");
 }else{
-const cap=p.frames===3?"Selected three-frame temporal criterion.":"Three-frame outer restrictions only. Higher-frame constraints may also apply.";
+const cap=p.frames===3?"The shaded region is exact for three frames.":"The shaded region is an outer limit. With more than three frames the true one may be smaller.";
 chart("B","Temporal spectral demands",temporalRegion(),cap);
 }
 rows([
@@ -1919,24 +1922,24 @@ rows([
 ]);
 }
 const explanations={
-white:"Independent unknown white readout can absorb the source-variance change, including at complete reference coverage.",
-zero:"The zero change is feasible under both readout assumptions.",
-matched:"The matched-reference criterion excludes the non-zero change for the selected non-white kernel.",
-cap:"The larger temporal demand exceeds its upper bound.",
-joint:"The shared temporal demand exceeds its permitted bound.",
-face:"The Brownian vertical boundary with non-zero opposite-sign spectral mass is excluded by the temporal criterion.",
-overlap:"The additional overlapping-window restriction excludes equality for this Brownian record.",
-near:"An exact numerical boundary decision has not been certified.",
-threeBrownian:"The proposed change satisfies the implemented three-frame Brownian temporal criterion.",
-threeAR:"The proposed change satisfies the implemented stationary AR(1) three-frame criterion.",
-calibrated:"The calibrated construction remains feasible when the readout covariance is unknown.",
-fullExposure:"A sufficient exposure-invariant construction is available.",
-sdp:"The implemented bounds do not decide the full higher-frame temporal problem. A complete temporal feasibility calculation would be required."
+white:"With a white kernel, unknown readout noise can absorb any change in the rates, even when the references cover the whole field response.",
+zero:"No change, so nothing to hide.",
+matched:"The references cover the whole field response, so this change would show in the recordings.",
+cap:"The larger demand X is above 7, so it breaks the budget on its own.",
+joint:"X alone is within its limit, but the two demands together are not: 3X + Y is above 24.",
+face:"X is exactly 7 and Y is not zero. That edge of the region is excluded.",
+overlap:"With four or more frames, overlapping windows rule out the boundary itself.",
+near:"This change is so close to the boundary that rounding could decide it either way.",
+threeBrownian:"This change could stay hidden over three Brownian frames if the readout covariance is unknown.",
+threeAR:"This change could stay hidden over three AR(1) frames if the readout covariance is unknown.",
+calibrated:"This change could stay hidden even if the readout covariance were known, so it can when it is unknown.",
+fullExposure:"A construction that works at every exposure can hide this change.",
+sdp:"The bounds on this page cannot settle this case. That would take the full feasibility calculation for all the frames."
 };
 let explanation=explanations[f.reason]||"Inspect the temporal calculation.";
 if(q.pairWarning)explanation+=" "+q.pairWarning;
-if(f.attainment==="notAttained")explanation+=" The computed supremum is not itself an admissible endpoint.";
-if(f.attainment==="uncertain")explanation+=" Endpoint attainment remains numerically unresolved.";
+if(f.attainment==="notAttained")explanation+=" Changes of this shape are feasible right up to the limit, but not at it.";
+if(f.attainment==="uncertain")explanation+=" Whether the limit itself is feasible is too close to call.";
 setText("interpretation",explanation);
 rayScale=0;
 if(page===2&&q.rho>0&&finite(q.radius)&&q.radius>0){
@@ -1956,9 +1959,10 @@ $("ray").hidden=!(finite(rayScale)&&rayScale>0);
 function render(){
 if(!q||!requestData)return;
 const p=requestData.params;
+$("output").classList.remove("stale");
 $("results").textContent="";
 $("ray").hidden=true;
-setText("unit",(vectorPage()?"Rate unit M / v* = ":"Rate unit M / v₂ = ")+fmt(q.rateUnit));
+setText("unit",(vectorPage()?"Rate unit M / v* = ":"Rate unit M / v₂ = ")+brief(q.rateUnit));
 row("Increment budget M",p.budget);
 row("Frames N",p.frames);
 row("Rate unit",q.rateUnit);
@@ -1972,7 +1976,6 @@ if(vectorPage())renderVector();
 else if(page===4)renderWidths();
 else renderModel();
 $("output").hidden=false;
-setText("engine","MATLAB");
 }
 function setVector(values){
 $("vector").value=values.map(String).join(", ");
@@ -2030,7 +2033,7 @@ for(const id of sliders){
 $("bar_"+id).addEventListener("input",e=>{
 put(id,e.target.value);
 $("preset").selectedIndex=5;
-update(70);
+update(0);
 });
 }
 $("preset").onchange=()=>{
@@ -2122,7 +2125,7 @@ const local=point.matrixTransform(matrix.inverse());
 const fs=(124-local.y)/axisMap.wy;
 const ft=(local.x-210)/axisMap.wx;
 if(!finite(fs)||!finite(ft)||Math.abs(fs)>1.3||Math.abs(ft)>1.3){
-message("Select a point within 1.30 intercepts on both axes.",true);
+message("That point is outside the range of the chart. Click closer to the centre.",true);
 return;
 }
 put("fractionS",fs);
@@ -2150,7 +2153,7 @@ if(q&&requestData)send("export");
 $("test").onclick=()=>send("selftest");
 function connect(){
 bridge={Data:null};
-setText("engine","Standalone browser engine | Exact port of MATLAB v1.0.2");
+setText("engine","Runs entirely in your browser. Ported from MATLAB release 1.0.2.");
 update();
 }
 sync();
