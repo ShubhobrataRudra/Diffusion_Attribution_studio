@@ -68,6 +68,11 @@ footer{border-top:1px solid var(--line);padding:16px 3.5%;display:flex;justify-c
 footer cite{font:italic 14px Georgia,serif}
 @media(max-width:1050px){main{grid-template-columns:225px minmax(0,1fr);gap:15px}.charts{grid-template-columns:1fr}.charts svg{max-height:330px}}
 @media(max-width:720px){main{grid-template-columns:1fr;padding:14px}header h1{font-size:22px}.credit{font-size:13px}nav{gap:12px}section h1{font-size:32px}aside{padding:13px}.charts{grid-template-columns:1fr}}
+.studyValue{font-size:14px;font-weight:600;color:var(--teal);margin:12px 0 6px}
+#designCard summary{cursor:pointer;color:var(--teal);font-weight:600;margin:12px 0 6px}
+#designCard h3,#errorCard h3{margin:4px 0 9px}
+#designCard output{font:14px Consolas,monospace}
+@media(max-width:480px){.actions button{white-space:normal}main{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -113,6 +118,7 @@ footer cite{font:italic 14px Georgia,serif}
 <label>Temporal covariance
 <select id="kernel">
 <option value="brownian">Brownian exposure</option>
+<option value="fbm">Fractional Brownian motion</option>
 <option value="ar1">Stationary AR(1)</option>
 <option value="white">White, K = I</option>
 </select></label>
@@ -136,6 +142,7 @@ footer cite{font:italic 14px Georgia,serif}
 <button data-example="face">Excluded face</button>
 <button data-example="half">Half contraction</button>
 <button data-example="arFace">AR(1) boundary</button>
+<button data-example="fbmFace">Fractional boundary</button>
 </div>
 <p class="small" style="margin-top:10px">Enter 2 to 128 numbers, one per source, separated by commas or spaces.</p>
 </div>
@@ -162,6 +169,25 @@ footer cite{font:italic 14px Georgia,serif}
 <button id="inspect">Inspect equal-law witness</button>
 <button id="sendVector">Test selected vector</button>
 <button id="ray" hidden>Move along ray</button>
+</div>
+<div id="errorCard" class="card" hidden>
+<div class="ref">Theorem 7.1 · Covariance error</div>
+<h3>How much can the total width increase?</h3>
+<p class="small">δ bounds the trace norm of the full transformed covariance difference. These bounds apply to the calibrated total at positive mismatch. The decision above uses exact matching.</p>
+<p id="errorBounds" class="studyValue"></p>
+<p id="faceNote"></p>
+</div>
+<div id="designCard" class="card" hidden>
+<div class="ref">Sections 8 and 9 · Supplement S10</div>
+<h3>Reference selection and unequal gains</h3>
+<p class="small">These examples have their own parameters, independent of the curves above. The three candidate responses are e₀ + t e₂, e₀ + e₁ and e₀ − e₁ in the orthonormal shifted Legendre basis. The target is e₀.</p>
+<div class="row">
+<label for="tilt">Coefficient t · <output id="tiltLabel">0.5</output><input id="tilt" type="range" min="0" max="0.99" value="0.5" step="0.01"></label>
+<label for="gain">Second gain a · <output id="gainLabel">2</output><input id="gain" type="range" min="0" max="4" value="2" step="0.05"></label>
+</div>
+<p class="studyValue" id="designResult"></p><p id="gainResult"></p>
+<details><summary>Sixteen sources at ρ = 1</summary>
+<p>For the contrast (15, −1, …, −1) and three Brownian frames with unknown readout, equal totals give a maximum of 60μ. The unrestricted supremum is approximately 62.05577μ. Its averaged mass pair (7, 3) is excluded, so no admissible pair attains it. Here μ = M/(8Δ).</p></details>
 </div>
 <div class="card">
 <h3>Numerical results</h3>
@@ -202,7 +228,8 @@ window.MathEngine = (() => {
       sources: 2,
       group: 1,
       kernelKind: "brownian",
-      correlation: 0.5
+      correlation: 0.5,
+      hurst: 0.5
     };
   }
 
@@ -245,8 +272,11 @@ window.MathEngine = (() => {
     const r = numberInRange(p.rho, 0, Number.MAX_VALUE, false);
     const M = positiveNumber(p.budget);
     const dt = positiveNumber(p.spacing);
-    const e = numberInRange(p.exposureFraction, 0, 1, false);
-    if (e === 0) {
+    // Fractional Brownian sampling here is instantaneous.
+    const isFractional = useSelectedKernel && typeof p.kernelKind === "string" &&
+      p.kernelKind.toLowerCase() === "fbm";
+    const e = isFractional ? 0 : numberInRange(p.exposureFraction, 0, 1, false);
+    if (!isFractional && e === 0) {
       throw studioError("DiffusionStudio:Exposure", "The exposure fraction must satisfy 0 < tau/Delta <= 1.");
     }
     const n = numberInRange(p.frames, 3, 512, true);
@@ -254,7 +284,7 @@ window.MathEngine = (() => {
     let b = 0;
     if (useSelectedKernel && typeof p.kernelKind === "string") {
       const k = p.kernelKind.toLowerCase();
-      if (k === "brownian" || k === "ar1" || k === "white") kind = k;
+      if (k === "brownian" || k === "ar1" || k === "fbm" || k === "white") kind = k;
     }
     const tau = dt * e;
     const K = Array.from({ length: n }, () => new Array(n).fill(0));
@@ -269,6 +299,23 @@ window.MathEngine = (() => {
         }
       }
       F = 12 / (6 - e);
+      white = false;
+    } else if (kind === "fbm") {
+      const h = numberInRange(p.hurst, 0, 1);
+      if (!(h > 0 && h < 1)) {
+        throw studioError("DiffusionStudio:Hurst", "The Hurst exponent must satisfy 0 < H < 1.");
+      }
+      const power = 2 * h, scale = Math.pow(dt, power);
+      const powers = Array.from({ length: n + 1 }, (_, i) => Math.pow(i, power));
+      v1 = 2 * scale;
+      v = v1 * powers[2];
+      F = -4 * Math.expm1(-power * Math.LN2);
+      requireRange(v > v1 && F > 0);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          K[i][j] = scale * (powers[i + 1] + powers[j + 1] - powers[Math.abs(i - j)]);
+        }
+      }
       white = false;
     } else {
       if (kind === "ar1") {
@@ -294,7 +341,9 @@ window.MathEngine = (() => {
       Number.isFinite(v) && v > 0 &&
       Number.isFinite(unit) && unit > 0
     );
-    return { r, M, dt, e, tau, n, kind, b, K, v1, v, F, white, unit };
+    const data = { r, M, dt, e, tau, n, kind, b, K, v1, v, F, white, unit };
+    if (kind === "fbm") data.hurst = p.hurst;
+    return data;
   }
 
   function spectralTolerance(k, g) {
@@ -767,6 +816,11 @@ window.MathEngine = (() => {
       if (!eDy) return cuts;
       P = 12 * eDy.d;
       Q = 6 * eDy.d - eDy.n;
+    } else if (t.kind === "fbm") {
+      // Retain exact spatial cuts. For general H the temporal factor is not rational.
+      if (t.hurst !== 0.5) return cuts;
+      P = 2;
+      Q = 1;
     } else {
       const bDy = smallDyadic(t.b);
       if (!bDy) return cuts;
@@ -822,6 +876,8 @@ window.MathEngine = (() => {
     f.X = X; f.Y = Y; f.joint = J;
     const mixed = x.some(v => v > 0) && x.some(v => v < 0);
     const brownian = t.kind === "brownian";
+    const fractional = t.kind === "fbm";
+    const missingFace = brownian || fractional;
     const radial = Math.min(7 / X, 24 / J);
     if (Number.isFinite(radial)) f.upper = radial;
     if (t.n === 3) {
@@ -829,7 +885,7 @@ window.MathEngine = (() => {
         f.attainment = "overflow";
       } else {
         f.supremum = radial;
-        if (brownian && mixed) {
+        if (missingFace && mixed) {
           if (Number.isNaN(slope)) f.attainment = "uncertain";
           else if (slope <= 0) f.attainment = "notAttained";
           else f.attainment = "attained";
@@ -842,16 +898,16 @@ window.MathEngine = (() => {
       f.decision = "excluded"; f.reason = "cap";
     } else if (joint === 1) {
       f.decision = "excluded"; f.reason = "joint";
-    } else if (brownian && mixed && cap === 0) {
+    } else if (missingFace && mixed && cap === 0) {
       f.decision = "excluded"; f.reason = "face";
-    } else if (brownian && t.n >= 4 && (cap === 0 || joint === 0)) {
+    } else if ((brownian || (fractional && t.hurst === 0.5)) && t.n >= 4 && (cap === 0 || joint === 0)) {
       f.decision = "excluded"; f.reason = "overlap";
     } else if (t.n === 3) {
       if (Number.isNaN(cap) || Number.isNaN(joint)) {
         f.decision = "near"; f.reason = "near";
       } else {
         f.decision = "feasible";
-        f.reason = brownian ? "threeBrownian" : "threeAR";
+        f.reason = brownian ? "threeBrownian" : fractional ? "threeFBM" : "threeAR";
       }
     } else if (acceptedStatus(calibrated)) {
       f.decision = "feasible"; f.reason = "calibrated";
@@ -886,13 +942,19 @@ window.MathEngine = (() => {
     const b = m - 3 * a;
     requireRange(a >= 0 && b > 0);
     const z = (g - a) / 2;
-    const cu = u.map(val => (a / 2) * val + (t.kind === "brownian" ? m / 4 : 0));
-    const cv = v.map(val => -(b / 6) * val + m / 12);
+    // The level components of (target - z I)u and (target - z I)v are
+    // unchanged by z. The negative mode contributes through -B.
+    const meanAction = w => target.reduce((sum, row) =>
+      sum + row.reduce((value, entry, i) => value + entry * w[i], 0), 0) / 3;
+    const mu = t.kind === "fbm" ? meanAction(u) : (t.kind === "brownian" ? m / 4 : 0);
+    const mv = t.kind === "fbm" ? meanAction(v) : m / 12;
+    const cu = u.map(val => (a / 2) * val + mu);
+    const cv = v.map(val => -(b / 6) * val + mv);
     let A = zeros();
     if (a > 0) {
       const w = cu.map(val => val / Math.sqrt(a));
       A = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) => w[i] * w[j]));
-    } else if (t.kind === "brownian") {
+    } else if (t.kind === "brownian" || t.kind === "fbm") {
       throw studioError("DiffusionStudio:Range", "The temporal construction is too close to the excluded face.");
     }
     const wB = cv.map(val => val / Math.sqrt(b));
@@ -991,6 +1053,7 @@ window.MathEngine = (() => {
       witness: null, temporal: null, temporalWitness: null, pairWarning: "",
       kernel: t.K, kernelKind: t.kind, vStar: t.v, v1: t.v1, whiteKernel: t.white, whiteWitness: null
     };
+    if (t.kind === "fbm") q.hurst = t.hurst;
     if (t.white) {
       q.whiteWitness = {
         rateMinus: d.map(v => Math.max(-v, 0)),
@@ -1139,6 +1202,40 @@ window.MathEngine = (() => {
     assertCond(diff <= 1e-10 * scale, "Regression discrepancy: " + diff);
   }
 
+  function fractionalChecks() {
+    const p = { ...defaultParameters(), rho: 2, kernelKind: "fbm", spacing: 2 };
+    const t = temporalData(p, true);
+    checkNear([t.v1, t.v, t.F], [4, 8, 2]);
+    checkNear(t.K, [[4,4,4],[4,8,8],[4,8,12]]);
+    const demo = rateVectorModel({ ...p, spacing: 1, rho: 1 }, [19/8, -7/16]);
+    checkNear([demo.temporal.X, demo.temporal.Y], [7, 19/16]);
+    assertCond(demo.temporal.reason === "face" && demo.temporal.attainment === "notAttained", "fBm demo");
+    const face = [3.5,-0.75,0,0];
+    let q = rateVectorModel(p, face);
+    assertCond(q.temporal.reason === "face" && q.temporal.attainment === "notAttained", "fBm excluded face");
+    q = rateVectorModel(p, [3.5,0,0,0]);
+    assertCond(q.temporalWitness && q.temporalWitness.diagnosticsPass, "fBm axial endpoint");
+    for (const h of [0.25, 0.5, 0.75]) {
+      const params = { ...p, hurst: h };
+      q = rateVectorModel(params, [1.5,-0.75,0,0]);
+      checkNear(q.vStar, 2 * Math.pow(4, 2*h));
+      checkNear(q.temporal.factor, 4 * (1 - Math.pow(2, -2*h)));
+      assertCond(q.temporal.reason === "threeFBM" && q.temporalWitness &&
+        q.temporalWitness.diagnosticsPass, "fBm temporal witness");
+      q = rateVectorModel({ ...params, frames: 4 }, [1.5,-0.75,0,0]);
+      assertCond(q.uncalibrated === "undecided", "fBm longer record");
+    }
+    q = rateVectorModel({ ...p, hurst: 0.75 }, face);
+    assertCond(q.temporal.reason === "cap", "fBm cap violation");
+    for (const h of [0,1]) {
+      let rejected = false;
+      try { temporalData({ ...p, hurst: h }, true); }
+      catch (err) { rejected = err.identifier === "DiffusionStudio:Hurst"; }
+      assertCond(rejected, "fBm Hurst endpoint");
+    }
+    return true;
+  }
+
   // Exact port of MATLAB regressionChecks()
   function regressionChecks() {
     let p = defaultParameters();
@@ -1262,6 +1359,7 @@ window.MathEngine = (() => {
 
     return {
       passed: true,
+      fractionalChecksPassed: fractionalChecks(),
       engine: "Standalone-JS-ExactPort",
       schema: "diffusion-attribution/2",
       message: "All 28 built-in mathematical regression checks passed."
@@ -1283,7 +1381,7 @@ window.MathEngine = (() => {
 <script>
 "use strict";
 const Studio=(()=>{
-const base=window.MathEngine.defaultParameters();
+const base={...window.MathEngine.defaultParameters(),hurst:0.5,covError:0.0014503125};
 const rings=window.MathEngine.generateRings();
 const $=id=>document.getElementById(id);
 const finite=Number.isFinite;
@@ -1294,8 +1392,8 @@ const descriptions=[
 "Which changes in the two rates could stay hidden from the recordings? The shaded shape holds them all.",
 "Two sets of rates, one recording law. Compare their covariances and what each costs the budget.",
 "Type in any change to the rates. See whether it could stay hidden, with the readout covariance known or unknown.",
-"A hidden change makes two demands on the budget, X and Y. This view checks whether both can be met at once.",
-"As the mismatch ρ shrinks, the total is pinned down faster than the difference between two equal groups."
+"Compare three-frame boundaries for Brownian, fractional Brownian and AR(1) records. The tolerance controls the bounds on the total width.",
+"Compare total and balanced widths, then explore reference selection and unequal gains below the curves."
 ];
 const fields=[
 ["rho","Reference mismatch ρ",0,1],
@@ -1307,7 +1405,9 @@ const fields=[
 ["frames","Number of frames N",3,16,1],
 ["sources","Number of sources k",2,128,1],
 ["group","Sources per group j",1,64,1],
-["correlation","AR(1) correlation b",0,1]
+["correlation","AR(1) correlation b",0,1],
+["hurst","Hurst exponent H",0,1],
+["covError","Trace-norm tolerance δ",0,1000]
 ];
 const sliders=["rho","fractionS","fractionT"];
 const cases=[[0.6,0,1],[0.6,1,0],[1/Math.sqrt(301),0,1],[0.6,0,1.18],[0,0,0]];
@@ -1370,7 +1470,9 @@ $("row_fractionT").hidden=!two;
 $("row_sources").hidden=page!==4;
 $("row_group").hidden=page!==4;
 $("row_correlation").hidden=!vec||$("kernel").value!=="ar1";
-$("spacing").disabled=alt;
+$("row_hurst").hidden=!vec||$("kernel").value!=="fbm";
+$("row_covError").hidden=page!==3||$("rho").valueAsNumber===0;
+$("spacing").disabled=alt&&$("kernel").value!=="fbm";
 $("exposureFraction").disabled=alt;
 const matched=$("rho").valueAsNumber===0;
 for(const id of ["fractionS","fractionT"]){
@@ -1407,12 +1509,15 @@ const kind=vec?$("kernel").value:"brownian";
 const p={
 rho:number("rho"),
 budget:number("budget"),
-spacing:kind==="brownian"?number("spacing"):base.spacing,
+spacing:kind==="brownian"||kind==="fbm"?number("spacing"):base.spacing,
+hurst:kind==="fbm"?number("hurst"):base.hurst,
+covError:page===3&&number("rho")>0?number("covError"):0,
 exposureFraction:kind==="brownian"?number("exposureFraction"):base.exposureFraction,
 frames:number("frames"),
 kernelKind:kind,
 correlation:kind==="ar1"?number("correlation"):base.correlation
 };
+if(kind==="fbm"&&!(p.hurst>0&&p.hurst<1))throw new Error("The Hurst exponent must satisfy 0 < H < 1.");
 if(kind==="ar1"&&(p.correlation<0||p.correlation>=1))throw new Error("The AR(1) correlation must satisfy 0 ≤ b < 1.");
 if(vec){
 const raw=parseVector();
@@ -1543,7 +1648,7 @@ message("Experiment record saved.");
 }else if(answer.kind==="cancelled"){
 message("Export cancelled.");
 }else if(answer.kind==="selftestResult"){
-message(answer.result.message+" ");
+message(answer.result.message+(answer.result.fractionalChecksPassed?" Fractional kernel checks passed.":""));
 }else{
 throw new Error("Unrecognised engine response.");
 }
@@ -1715,7 +1820,7 @@ art+=line([pt(0,0),pt(7,0),pt(7,3),pt(6,6),pt(0,0)],"none",0,p.frames===3?"#dce8
 art+=line([pt(0,0),pt(6,6)],green,1.4);
 art+=line([pt(6,6),pt(7,3)],green,1.8,"none",p.frames===3?"none":"5 4");
 art+=line([pt(0,0),pt(7,0)],green,1.8);
-const brownian=q.kernelKind==="brownian";
+const brownian=q.kernelKind==="brownian"||q.kernelKind==="fbm";
 art+=line([pt(7,0),pt(7,3)],brownian?copper:green,2,"none",brownian||p.frames>3?"5 4":"none");
 art+=dot(pt(7,0),p.frames===3?green:"white",4,green);
 art+=dot(pt(7,3),p.frames===3&&!brownian?green:"white",4,brownian?copper:green);
@@ -1845,6 +1950,39 @@ explanation="The disturbance can make up for this change, so both sets of rates 
 if(residual>1e-9)explanation+=" Some residuals are larger than usual. Check them in the table before relying on this result.";
 setText("interpretation",explanation);
 }
+// Equation (7.4). The total has dual norm kρ²/(k+(k−1)ρ²).
+function showErrorBounds(p){
+const k=q.sourceCount,r2=p.rho*p.rho,dual=k*r2/(k+(k-1)*r2);
+const trace=q.kernel.reduce((s,r,i)=>s+r[i],0);
+const excess=[p.covError*dual/(2*trace),2*p.covError*dual/q.vStar];
+const width=q.rateUnit*dual;
+q.calibratedTotal={exact:width,tolerance:p.covError,increaseBounds:excess};
+setText("errorBounds","Exact width "+brief(width)+"   ·   Increase between "+brief(excess[0])+" and "+brief(excess[1])+".");
+const f=q.temporal;
+const missing=p.frames===3&&f.reason==="face"&&f.joint<=24;
+let detail=missing?(p.covError>0?"With unknown readout, the selected point is feasible at this tolerance. The minimum required level variance grows as 1/δ when δ tends to zero.":"With unknown readout, the point is excluded at zero error and feasible at every positive tolerance."):"";
+if(p.frames===3&&!q.whiteKernel){
+const ratios=[7/f.factor,6/f.factor];
+q.unknownToCalibrated={total:ratios[0],balanced:ratios[1]};
+detail+=(detail?" ":"")+"Unknown-to-calibrated width ratios for three frames are "+brief(ratios[0])+" for the total and "+brief(ratios[1])+" for balanced contrasts.";
+}
+setText("faceNote",detail);
+}
+function showDesign(){
+const t=$("tilt").valueAsNumber,a=$("gain").valueAsNumber;
+const first=t*t/(1+t*t),second=t*t/(1+2*t*t),squared=a*a;
+const leading=Math.abs(a-1)/Math.hypot(1,a);
+setText("tiltLabel",brief(t));setText("gainLabel",brief(a));
+setText("designResult","Squared mismatch after the first choice is "+brief(first)+", after two greedy choices "+brief(second)+" and after the optimal pair 0.");
+let gainText="At fixed gains (1, "+brief(a)+") and small positive mismatch, the width of D₁ + "+fmt(squared)+" D₂ is asymptotic to αₐ ρ². ";
+if(a===0)gainText="At gains (1, 0), the first rate has width αₐ ρ². The second rate remains blind to the invariant and has width αₐ, even at complete coverage.";
+else if(a===1)gainText+="The two gain combinations coincide.";
+else gainText+="For D₁ + "+brief(a)+" D₂ the leading width is "+brief(leading)+" βₐ ρ.";
+setText("gainResult",gainText+" Here ρ denotes the weighted mismatch and αₐ and βₐ are finite axial and diagonal scales.");
+if(q&&page===4)q.paperExamples={tilt:t,greedySquared:second,optimalSquared:0,gains:[1,a],varianceWeights:[1,squared],linearCoefficient:a===0||a===1?null:leading,unbalancedWidthInMu:9*(Math.sqrt(110721)-119)/31};
+}
+$("tilt").oninput=showDesign;
+$("gain").oninput=showDesign;
 function renderVector(){
 const p=requestData.params;
 const f=q.temporal;
@@ -1857,7 +1995,7 @@ chart("A","Signed spatial spectrum",bars(q.eigenvalues),"Teal is positive, coppe
 if(page===2){
 chart("B","Physical rate changes",bars(q.rateChange),"One bar for each source.");
 }else{
-const cap=p.frames===3?"The shaded region is exact for three frames.":"The shaded region is an outer limit. With more than three frames the true one may be smaller.";
+const cap=q.whiteKernel?"Uncalibrated changes are unrestricted.":q.rho===0?"Only the zero change can be hidden for this kernel.":p.frames===3?(p.kernelKind==="ar1"?"The shaded polygon includes the entire right edge for stationary AR(1).":"At X = 7 the dashed edge is excluded except at Y = 0."):"The shaded area is an outer bound from the first three frames.";
 chart("B","Temporal spectral demands",temporalRegion(),cap);
 }
 rows([
@@ -1931,6 +2069,7 @@ face:"X is exactly 7 and Y is not zero. That edge of the region is excluded.",
 overlap:"With four or more frames, overlapping windows rule out the boundary itself.",
 near:"This change is so close to the boundary that rounding could decide it either way.",
 threeBrownian:"This change could stay hidden over three Brownian frames if the readout covariance is unknown.",
+threeFBM:"The two temporal demands admit a full three-frame fractional Brownian record with unknown readout covariance.",
 threeAR:"This change could stay hidden over three AR(1) frames if the readout covariance is unknown.",
 calibrated:"This change could stay hidden even if the readout covariance were known, so it can when it is unknown.",
 fullExposure:"A construction that works at every exposure can hide this change.",
@@ -1972,6 +2111,14 @@ row("Exposure fraction τ / Δ",p.exposureFraction);
 }else if(p.kernelKind==="ar1"){
 row("AR(1) correlation b",p.correlation);
 }
+if(p.kernelKind==="fbm"){
+row("Hurst exponent H",p.hurst);
+row("Sampling spacing Δ",p.spacing);
+}
+$("errorCard").hidden=page!==3||p.rho===0;
+$("designCard").hidden=page!==4;
+if(page===3&&p.rho>0)showErrorBounds(p);
+if(page===4)showDesign();
 if(vectorPage())renderVector();
 else if(page===4)renderWidths();
 else renderModel();
@@ -1998,8 +2145,13 @@ balanced:c.map(v=>15*v/16),
 shared:c,
 face:z,
 half:z.map(v=>v/2),
-arFace:[21/4,-7/4,0,0]
+arFace:[21/4,-7/4,0,0],
+fbmFace:[19/8,-7/16]
 };
+if(example==="fbmFace"){
+$("kernel").value="fbm";
+put("hurst",0.5);
+}
 if(example==="arFace"){
 $("kernel").value="ar1";
 put("correlation",0.25);
@@ -2135,6 +2287,8 @@ update();
 });
 $("reset").onclick=()=>{
 for(const [id] of fields)put(id,base[id]);
+$("gain").value="2";
+$("tilt").value="0.5";
 $("group").max="1";
 $("preset").selectedIndex=0;
 $("kernel").value=base.kernelKind;
@@ -2153,7 +2307,7 @@ if(q&&requestData)send("export");
 $("test").onclick=()=>send("selftest");
 function connect(){
 bridge={Data:null};
-setText("engine","Runs entirely in your browser. Ported from MATLAB release 1.0.2.");
+setText("engine","Computed locally · MATLAB 1.0.2 port with additional browser calculations");
 update();
 }
 sync();
