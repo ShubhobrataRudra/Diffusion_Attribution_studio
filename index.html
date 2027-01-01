@@ -78,34 +78,35 @@ footer cite{font:italic 14px Georgia,serif}
 <body>
 <header>
 <div><h1>Diffusion Attribution Studio</h1>
-<p>How far can diffusion rates change without the recordings showing it?</p></div>
+<p>Different diffusion rates can give the same joint distribution of the readings.</p></div>
 <div class="credit"><small>Author</small>Shubhobrata Rudra</div>
 </header>
 <nav id="tabs" aria-label="Views"></nav>
 <main>
 <aside>
-<h2>Experiment</h2>
+<h2>Parameters</h2>
 <div id="presetBox">
-<label for="preset">Two-source case</label>
+<label for="preset">Two-source example</label>
 <select id="preset">
 <option>Opposite rankings</option>
 <option>Total-rate limit</option>
 <option>Reciprocal paths</option>
-<option>Over-budget change</option>
-<option>Matched references</option>
-<option>Custom point</option>
+<option>Change beyond the budget</option>
+<option>Complete reference coverage</option>
+<option>Selected point</option>
 </select>
 </div>
 <div id="fields"></div>
 <div class="rule"></div>
-<p class="small" id="unit"></p>
+<p class="small">The mismatch ρ measures the distance from the summed field response to the span of the reference responses.</p>
+<p class="small" id="unit" style="margin-top:8px"></p>
 <div class="actions">
 <button id="go" class="primary" disabled>Evaluate</button>
 <button id="reset">Reset</button>
 </div>
 <div class="actions">
-<button id="save" disabled>Export record</button>
-<button id="test" disabled>Self-test</button>
+<button id="save" disabled>Export JSON</button>
+<button id="test" disabled>Run checks</button>
 </div>
 </aside>
 <section>
@@ -115,14 +116,14 @@ footer cite{font:italic 14px Georgia,serif}
 <div class="card" id="vectorBox" hidden style="margin-top:15px">
 <h3>Proposed rate change</h3>
 <div class="row">
-<label>Temporal covariance
+<label>Temporal covariance kernel
 <select id="kernel">
-<option value="brownian">Brownian exposure</option>
+<option value="brownian">Brownian motion (averaged)</option>
 <option value="fbm">Fractional Brownian motion</option>
 <option value="ar1">Stationary AR(1)</option>
-<option value="white">White, K = I</option>
+<option value="white">White noise (K = I)</option>
 </select></label>
-<label>Hold fixed
+<label>Quantity held fixed
 <select id="units">
 <option value="scaled">Normalised change x</option>
 <option value="physical">Physical change d</option>
@@ -133,20 +134,20 @@ footer cite{font:italic 14px Georgia,serif}
 <div class="actions">
 <button id="transfer">Three-source transfer</button>
 <button id="mixed">Four unequal changes</button>
-<button id="whiteCase">White-kernel exception</button>
+<button id="whiteCase">White kernel at ρ = 0</button>
 </div>
 <div class="actions" id="examples" hidden>
 <button data-example="axial">Axial limit</button>
 <button data-example="balanced">Balanced limit</button>
-<button data-example="shared">Shared-budget exclusion</button>
+<button data-example="shared">Joint budget exceeded</button>
 <button data-example="face">Excluded face</button>
 <button data-example="half">Half contraction</button>
 <button data-example="arFace">AR(1) boundary</button>
-<button data-example="fbmFace">Fractional boundary</button>
+<button data-example="fbmFace">Fractional Brownian boundary</button>
 </div>
-<p class="small" style="margin-top:10px">Enter 2 to 128 numbers, one per source, separated by commas or spaces.</p>
+<p class="small" style="margin-top:10px">Enter 2 to 128 rate changes, one per source. Separate the entries with commas or spaces.</p>
 </div>
-<div id="message" role="status" aria-live="polite">Starting…</div>
+<div id="message" role="status" aria-live="polite">Preparing the calculation…</div>
 <div id="output" hidden>
 <div class="status" id="status"></div>
 <div class="charts">
@@ -163,31 +164,31 @@ footer cite{font:italic 14px Georgia,serif}
 </div>
 <div class="actions" style="margin:0 0 14px">
 <label id="axisOption" style="margin:0">
-<input type="checkbox" id="normalisedAxes"> Normalise intercepts
+<input type="checkbox" id="normalisedAxes"> Scale axes by their intercepts
 </label>
 <button id="homeView">Reset viewing angle</button>
-<button id="inspect">Inspect equal-law witness</button>
-<button id="sendVector">Test selected vector</button>
-<button id="ray" hidden>Move along ray</button>
+<button id="inspect">Compare model covariances</button>
+<button id="sendVector">Test the selected rate changes</button>
+<button id="ray" hidden>Rescale the change</button>
 </div>
 <div id="errorCard" class="card" hidden>
 <div class="ref">Theorem 7.1 · Covariance error</div>
-<h3>How much can the total width increase?</h3>
-<p class="small">δ bounds the trace norm of the full transformed covariance difference. These bounds apply to the calibrated total at positive mismatch. The decision above uses exact matching.</p>
+<h3>Increase in the width of the total rate</h3>
+<p class="small">The feasibility test above requires exact agreement. Here δ bounds the trace norm of the difference between the two transformed covariance matrices. The bounds below apply to the total rate when ρ &gt; 0 and the readout covariance is known.</p>
 <p id="errorBounds" class="studyValue"></p>
 <p id="faceNote"></p>
 </div>
 <div id="designCard" class="card" hidden>
 <div class="ref">Sections 8 and 9 · Supplement S10</div>
 <h3>Reference selection and unequal gains</h3>
-<p class="small">These examples have their own parameters, independent of the curves above. The three candidate responses are e₀ + t e₂, e₀ + e₁ and e₀ − e₁ in the orthonormal shifted Legendre basis. The target is e₀.</p>
+<p class="small">The reference and gain parameters apply only to these examples. In the orthonormal shifted Legendre basis, the target response is e₀. The three candidate references have responses e₀ + t e₂, e₀ + e₁ and e₀ − e₁.</p>
 <div class="row">
 <label for="tilt">Coefficient t · <output id="tiltLabel">0.5</output><input id="tilt" type="range" min="0" max="0.99" value="0.5" step="0.01"></label>
 <label for="gain">Second gain a · <output id="gainLabel">2</output><input id="gain" type="range" min="0" max="4" value="2" step="0.05"></label>
 </div>
 <p class="studyValue" id="designResult"></p><p id="gainResult"></p>
 <details><summary>Sixteen sources at ρ = 1</summary>
-<p>For the contrast (15, −1, …, −1) and three Brownian frames with unknown readout, equal totals give a maximum of 60μ. The unrestricted supremum is approximately 62.05577μ. Its averaged mass pair (7, 3) is excluded, so no admissible pair attains it. Here μ = M/(8Δ).</p></details>
+<p>Consider the contrast (15, −1, …, −1) over three Brownian frames with unknown readout covariance. For equal totals the largest change in the contrast is 60μ, where μ = M/(8Δ). Allowing the totals to differ raises the supremum to approximately 62.05577μ. No admissible pair attains it, since the corresponding averaged masses (7, 3) lie on the excluded boundary.</p></details>
 </div>
 <div class="card">
 <h3>Numerical results</h3>
@@ -202,7 +203,7 @@ footer cite{font:italic 14px Georgia,serif}
 </main>
 <footer>
 <cite>Sharp identification bounds for diffusion rates in cyclic relative measurements</cite>
-<span id="engine">Standalone browser engine</span><span><a href="https://www.mathworks.com/matlabcentral/fileexchange/185575-diffusion-attribution-studio" target="_blank" rel="noopener noreferrer" style="color:var(--teal);text-decoration:none;font-weight:600">MATLAB File Exchange v1.0.2</a></span>
+<span id="engine">Local browser calculation</span><span><a href="https://www.mathworks.com/matlabcentral/fileexchange/185575-diffusion-attribution-studio" target="_blank" rel="noopener noreferrer" style="color:var(--teal);text-decoration:none;font-weight:600">MATLAB File Exchange v1.0.2</a></span>
 </footer>
 <script>
 "use strict";
@@ -1386,21 +1387,21 @@ const rings=window.MathEngine.generateRings();
 const $=id=>document.getElementById(id);
 const finite=Number.isFinite;
 const green="#1e4e4a",copper="#a25b35",ink="#183432",grid="#c9d8d5";
-const titles=["Admissible rate changes","Equal-law witness","Rate-vector test","Temporal feasibility","Width laws"];
-const refs=["Two sources, readout covariance known","The two models side by side","Up to 128 sources, any change","Readout covariance unknown","The total, and two equal groups"];
+const titles=["Admissible rate changes","Covariance comparison","Rate-vector test","Temporal feasibility","Identification widths"];
+const refs=["Two Brownian sources with known readout covariance","Two models with known readout covariance","Known and unknown readout covariance","Unknown readout covariance","Total rate and balanced group contrast"];
 const descriptions=[
-"Which changes in the two rates could stay hidden from the recordings? The shaded shape holds them all.",
-"Two sets of rates, one recording law. Compare their covariances and what each costs the budget.",
-"Type in any change to the rates. See whether it could stay hidden, with the readout covariance known or unknown.",
-"Compare three-frame boundaries for Brownian, fractional Brownian and AR(1) records. The tolerance controls the bounds on the total width.",
-"Compare total and balanced widths, then explore reference selection and unequal gains below the curves."
+"Each point in the shaded region represents a change that can preserve the joint law of the readings within the increment budget. The coordinates s and t give the normalised changes in the sum and difference of the rates, respectively.",
+"The two matrices give the covariances of the edge readings. The costs at lags one and two show whether both models satisfy the increment budget.",
+"A rate change is admissible if two models can differ by that amount and give the same joint law for all readings. Calibration fixes the readout covariance. Without calibration this covariance may differ between models.",
+"For three frames the scaled spectral masses X and Y (X ≥ Y) determine whether the proposed change is admissible. For longer records the first three frames give necessary conditions.",
+"Two models with the same recording law may give different values of the total rate or a contrast. The width is the supremum of the absolute difference over all such pairs. The contrast compares the total rates of two disjoint groups."
 ];
 const fields=[
 ["rho","Reference mismatch ρ",0,1],
-["fractionS","Total fraction s / wΣ",-1.3,1.3],
-["fractionT","Difference fraction t / wΔ",-1.3,1.3],
+["fractionS","Fraction of sum intercept s / wΣ",-1.3,1.3],
+["fractionT","Fraction of difference intercept t / wΔ",-1.3,1.3],
 ["budget","Increment budget M",0.001,1000],
-["spacing","Sampling spacing Δ",0.001,1000],
+["spacing","Sampling interval Δ",0.001,1000],
 ["exposureFraction","Exposure fraction τ / Δ",0.001,1],
 ["frames","Number of frames N",3,16,1],
 ["sources","Number of sources k",2,128,1],
@@ -1488,18 +1489,18 @@ $("homeView").hidden=page!==0;
 $("inspect").hidden=page!==0;
 $("sendVector").hidden=!two;
 $("normalisedAxes").disabled=matched;
-setText("vectorLabel",$("units").value==="scaled"?"Normalised changes x in units of M / v*":"Physical source-coefficient changes d");
+setText("vectorLabel",$("units").value==="scaled"?"Normalised rate changes x = d / (M / v*)":"Rate changes d in physical units");
 }
 function parseVector(){
 const s=$("vector").value.trim().replace(/\u2212/g,"-");
-if(!s||s.split(",").some(w=>!w.trim()))throw new Error("Enter a number for every edge.");
+if(!s||s.split(",").some(w=>!w.trim()))throw new Error("Each source requires a numerical entry.");
 const a=s.split(/[,\s]+/);
-if(a.length<2||a.length>128)throw new Error("Enter between 2 and 128 changes.");
+if(a.length<2||a.length>128)throw new Error("The vector must contain 2 to 128 rate changes.");
 return a.map(w=>{
-if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(w))throw new Error("Use plain numbers, such as -0.25 or 2.5e-3.");
+if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(w))throw new Error("Enter each change as a number, for example −0.25 or 2.5e-3.");
 const value=Number(w);
-if(!finite(value))throw new Error("A vector entry exceeds floating-point range.");
-if(value===0&&/[1-9]/.test(w.split(/[eE]/)[0]))throw new Error("A non-zero vector entry is below floating-point range.");
+if(!finite(value))throw new Error("The magnitude of a rate change exceeds the numerical range.");
+if(value===0&&/[1-9]/.test(w.split(/[eE]/)[0]))throw new Error("A non-zero rate change is too small to represent.");
 return value;
 });
 }
@@ -1530,7 +1531,7 @@ p.fractionS=page<2&&p.rho>0?number("fractionS"):0;
 p.fractionT=page<2&&p.rho>0?number("fractionT"):0;
 p.sources=page===4?number("sources"):2;
 p.group=page===4?number("group"):1;
-if(2*p.group>p.sources)throw new Error("The groups must be disjoint: 2j ≤ k.");
+if(2*p.group>p.sources)throw new Error("The two groups must be disjoint (2j ≤ k).");
 return {mode:"model",view:page,params:p};
 }
 function busy(flag){
@@ -1579,15 +1580,15 @@ try{
 let args={};
 if(kind==="calculate")args=capture();
 if(kind==="export"){
-if(!q||!requestData)throw new Error("Evaluate the experiment before exporting.");
+if(!q||!requestData)throw new Error("Evaluate the rate changes before exporting the results.");
 downloadRecord(requestData.params,q,requestData.mode==="vector");
-message("Record saved as a JSON file.");
+message("The JSON download has started.");
 return;
 }
 const seq=++sequence;
 pending={seq:seq,kind:kind,revision:revision,args:args};
 busy(true);
-if(kind==="selftest")message("Running the engine's built-in checks…");
+if(kind==="selftest")message("Checking the calculations…");
 setTimeout(()=>{
 try{
 let answer={kind:"result",seq:seq};
@@ -1636,19 +1637,19 @@ if(!answer||answer.seq!==job.seq||answer.kind===job.kind)return;
 pending=null;
 if(job.revision===revision){
 if(answer.kind==="error"){
-throw new Error(answer.message||"Calculation failed.");
+throw new Error(answer.message||"The calculation could not be completed.");
 }else if(answer.kind==="result"){
 q=answer.result;
 requestData=job.args;
 samples=answer.samples||[];
 render();
-message("Up to date.");
+message("Calculation complete.");
 }else if(answer.kind==="saved"){
-message("Experiment record saved.");
+message("The results have been saved.");
 }else if(answer.kind==="cancelled"){
 message("Export cancelled.");
 }else if(answer.kind==="selftestResult"){
-message(answer.result.message+(answer.result.fractionalChecksPassed?" Fractional kernel checks passed.":""));
+message(answer.result.message+(answer.result.fractionalChecksPassed?" The fractional Brownian checks also passed.":""));
 }else{
 throw new Error("Unrecognised engine response.");
 }
@@ -1663,6 +1664,16 @@ queued=false;
 send("calculate");
 }
 }
+// Only the displayed text changes. The JSON record retains the original codes.
+const resultLabels=new Map(Object.entries({
+commonMidpoint:"Common midpoint",adaptivePositiveBaseline:"Adaptive positive baseline",minimalNonnegativePair:"Minimal non-negative pair",
+brownian:"Exposure-averaged Brownian motion",fbm:"Fractional Brownian motion",ar1:"Stationary AR(1)",white:"White kernel",
+whiteFeasible:"Admissible",feasible:"Admissible",excluded:"Excluded",undecided:"Undecided by the bounds",near:"Within numerical tolerance",
+zero:"Zero rate change",matched:"Complete reference coverage",cap:"X exceeds 7",joint:"3X + Y exceeds 24",face:"Excluded edge at X = 7",
+overlap:"Overlapping triples of frames",threeBrownian:"Three-frame Brownian criterion",threeFBM:"Three-frame fractional Brownian criterion",threeAR:"Three-frame AR(1) criterion",
+calibrated:"Feasibility under calibration",fullExposure:"Full exposure construction",sdp:"Full semidefinite test required",
+attained:"Attained",notAttained:"Unattained",uncertain:"Undecided within numerical tolerance",unbounded:"Unbounded",unknown:"Undetermined",overflow:"Outside the numerical range"
+}));
 function row(name,value){
 const tr=$("results").insertRow();
 const th=document.createElement("th");
@@ -1670,8 +1681,8 @@ th.scope="row";
 th.textContent=name;
 tr.appendChild(th);
 const td=tr.insertCell();
-td.textContent=fmt(value);
-if(value!==undefined&&value!==null)td.title=JSON.stringify(value);
+td.textContent=resultLabels.get(value)??fmt(value);
+if(value!==undefined&&value!==null)td.title=resultLabels.get(value)??JSON.stringify(value);
 }
 function rows(items){
 for(const [name,value] of items)row(name,value);
@@ -1720,7 +1731,7 @@ a+=label(25,31,"ρ");
 a+=label(12,204,"0");
 a+=label(12,51,"1");
 a+=dot([25,200-153*r],copper,4);
-chart("A","Reference mismatch",a,"One outline for each mismatch ρ. Drag to turn the figure.");
+chart("A","Reference mismatch",a,"Each outline corresponds to a fixed mismatch ρ. Drag to rotate the plot.");
 const normal=$("normalisedAxes").checked&&r>0;
 const wx=135;
 const wy=r===0?0:(normal?78:wx*q.widthSumScaled/q.widthDifferenceScaled);
@@ -1742,7 +1753,7 @@ b+=dot(point(1,0),copper,3);
 b+=dot(point(0,1),copper,3);
 }
 b+=dot(r===0?[210,124]:point(p.fractionS,p.fractionT),ink,5);
-chart("B","Section at ρ = "+brief(r),b,normal?"Axes scaled to their intercepts. Click to choose a change.":"Both axes share one scale. Click to choose a change.");
+chart("B","Section at ρ = "+brief(r),b,r===0?"Complete coverage restricts both changes to zero.":normal?"Each axis uses its own intercept as the unit. Select a point to change the rates.":"Both axes use the same scale. Select a point to change the rates.");
 }
 function heat(C,limit){
 const n=C.length,size=196,x0=92,y0=17,cell=size/n;
@@ -1778,12 +1789,12 @@ for(const r of C){
 for(const v of r)maximum=Math.max(maximum,Math.abs(v));
 }
 }
-const scale=". Colour scale ±"+brief(maximum)+", the same for both models.";
-chart("A","Model A: D⁻",heat(q.covMinus,maximum),"Source rates "+brief(q.rateMinus)+scale);
-chart("B","Model B: D⁺",heat(q.covPlus,maximum),"Source rates "+brief(q.ratePlus)+scale);
+const scale=". Both matrices use the same colour scale (±"+brief(maximum)+").";
+chart("A","Model A (D⁻)",heat(q.covMinus,maximum),"Source rates "+brief(q.rateMinus)+scale);
+chart("B","Model B (D⁺)",heat(q.covPlus,maximum),"Source rates "+brief(q.ratePlus)+scale);
 }
 function bars(values){
-if(!Array.isArray(values)||values.length===0)return label(210,122,"No resolved spatial spectrum");
+if(!Array.isArray(values)||values.length===0)return label(210,122,"Spatial spectrum unavailable");
 const n=values.length;
 const m=Math.max(...values.map(Math.abs));
 let art=line([[40,120],[403,120]],green,1);
@@ -1805,7 +1816,7 @@ return art;
 }
 function temporalRegion(){
 const f=q.temporal,p=requestData.params;
-if(q.whiteKernel)return label(210,120,"White kernel: complementary readout");
+if(q.whiteKernel)return label(210,120,"White noise with compensating readout");
 if(q.rho===0)return label(210,120,"Complete reference coverage");
 if(!finite(f.X)||!finite(f.Y))return label(210,120,"Temporal coordinates unavailable");
 const pt=(x,y)=>[38+42*x,219-24*y];
@@ -1831,7 +1842,7 @@ if(f.X<=8&&f.Y<=8){
 art+=line([pt(0,0),pt(f.X,f.Y)],ink,0.9,"none","3 4");
 art+=dot(pt(f.X,f.Y),ink,5);
 }else{
-art+=label(210,17,"Selected demand exceeds plotting range");
+art+=label(210,17,"The point lies outside the plotted range");
 }
 return art;
 }
@@ -1865,70 +1876,77 @@ return art;
 function renderWidths(){
 const p=requestData.params;
 const exact=p.frames===3||p.rho===0;
-verdict("k = "+p.sources+" sources, compared as two groups of j = "+p.group);
-const caption=p.frames===3?"Solid line: readout known. Dashed line: readout unknown, exact for three frames.":"Solid line: readout known. Dashed line: an upper limit when it is unknown.";
-chart("A","Total-rate width",widthPlot(false),caption);
-chart("B","Group-difference width",widthPlot(true),caption);
+verdict("The total includes "+p.sources+" sources. Each group contains "+p.group+(p.group===1?" source.":" sources."));
+const caption=p.frames===3?"The solid curve gives the width under calibration and the dashed curve the width without calibration. Both are exact.":"The solid curve gives the calibrated width. The dashed curve gives an upper bound on the uncalibrated width.";
+chart("A","Width of the total rate",widthPlot(false),caption);
+chart("B","Width of the group contrast",widthPlot(true),caption);
 rows([
 ["Reference mismatch ρ",p.rho],
-["Source count k",p.sources],
+["Number of sources k",p.sources],
 ["Sources per group j",p.group],
 ["Calibrated total width",q.groupTotal],
-["Calibrated difference width",q.groupContrast],
-["Difference / total",q.groupTotal>0?q.groupContrast/q.groupTotal:"Undefined at zero mismatch"]
+["Calibrated contrast width",q.groupContrast],
+["Ratio of calibrated widths (contrast to total)",q.groupTotal>0?q.groupContrast/q.groupTotal:"Undefined at zero mismatch"]
 ]);
 if(exact){
-row("Unknown-readout total width",q.uncalTotalExact);
-row("Unknown-readout difference width",q.uncalContrastExact);
+row("Uncalibrated total width",q.uncalTotalExact);
+row("Uncalibrated contrast width",q.uncalContrastExact);
 }else{
 rows([
-["Unknown total: lower bound",q.uncalTotalLower],
-["Unknown total: upper bound",q.uncalTotalUpper],
-["Unknown difference: lower bound",q.uncalContrastLower],
-["Unknown difference: upper bound",q.uncalContrastUpper],
-["Strict upper restriction",q.strictUpper?"Yes":"No"]
+["Lower bound on the uncalibrated total width",q.uncalTotalLower],
+["Upper bound on the uncalibrated total width",q.uncalTotalUpper],
+["Lower bound on the uncalibrated contrast width",q.uncalContrastLower],
+["Upper bound on the uncalibrated contrast width",q.uncalContrastUpper],
+["Both upper bounds are strict",q.strictUpper?"Yes":"No"]
 ]);
 }
-row("Total amplification bound",q.totalFactorUpper);
-row("Difference amplification bound",q.contrastFactorUpper);
+row("Upper bound on the amplification factor for the total",q.totalFactorUpper);
+row("Upper bound on the amplification factor for the contrast",q.contrastFactorUpper);
 let note;
-if(p.rho===0)note="The references cover the whole field response, so both widths are zero.";
-else if(p.frames===3)note="With three frames, both widths are exact. Not knowing the readout covariance widens the total more than the difference.";
-else note="With more than three frames, this page gives bounds rather than exact widths. The true width always lies below the dashed line.";
+if(p.rho===0)note="The summed field response lies in the span of the reference responses. Both widths therefore vanish at ρ = 0.";
+else if(p.frames===3)note="With three frames and positive mismatch, allowing the readout covariance to vary increases both widths. The proportional increase is greater for the total rate than for the group contrast.";
+else note="In a record of four or more frames, successive triples share observations. At positive mismatch this overlap keeps each uncalibrated width strictly below its dashed curve.";
 setText("interpretation",note);
 }
 function renderModel(){
-const names={inside:"Could stay hidden: within the budget",boundary:"Could stay hidden, but only just: exactly on the budget",outside:"Excluded: hiding it would cost more than the budget",near:"Too close to the boundary to call",identified:"Nothing can hide: the references cover the field response"};
+const names={
+inside:"The change is admissible and leaves part of the increment budget unused.",
+boundary:"The change is admissible and requires the full increment budget.",
+outside:"The change exceeds the increment budget.",
+near:"The numerical tolerance leaves the boundary decision unresolved.",
+identified:"Complete reference coverage identifies both rates."
+};
 let tone=q.status==="outside"?"bad":q.status==="near"?"warn":"";
 const residual=Math.max(q.covarianceResidual,q.rateDifferenceResidual,q.spatialResidual);
 if(residual>1e-9&&tone!=="bad")tone="warn";
 verdict(names[q.status]||q.status,tone);
+if(page===0&&q.rho===0)setText("description","The references account for the summed field response. Only the origin remains admissible, since both the sum and the difference of the rates must remain unchanged.");
 if(page===0)geometry();
 else witness();
 rows([
 ["Reference mismatch ρ",q.rho],
-["Normalised total change s",q.s],
-["Normalised difference change t",q.t],
-["Normalised source changes",q.scaledChange],
-["Physical source changes",q.d],
+["Normalised change in the sum s",q.s],
+["Normalised change in the difference t",q.t],
+["Normalised rate changes x",q.scaledChange],
+["Rate changes d in physical units",q.d],
 ["Calibrated budget ratio",q.gauge],
-["Independent spectral gauge",q.spectralGauge],
-["Gauge discrepancy",q.gaugeDiscrepancy],
+["Budget ratio from the spectrum",q.spectralGauge],
+["Absolute difference between the ratios",q.gaugeDiscrepancy],
 ["Positive spectral mass",q.positiveSum],
 ["Negative spectral mass",q.negativeSum],
 ["Eigenvalues",q.eigenvalues],
-["Normalised total intercept",q.widthSumScaled],
-["Normalised difference intercept",q.widthDifferenceScaled],
-["Physical total width",q.widthTotal],
-["Physical difference width",q.widthDifference],
+["Normalised sum intercept wΣ",q.widthSumScaled],
+["Normalised difference intercept wΔ",q.widthDifferenceScaled],
+["Total width in physical units",q.widthTotal],
+["Difference width in physical units",q.widthDifference],
 ["Exposure duration τ",q.tau],
-["Lag-one unit variance",q.v1],
-["Lag-two unit variance",q.v2],
+["Lag-one variance at unit rate (v₁)",q.v1],
+["Lag-two variance at unit rate (v₂)",q.v2],
 ["Model A source rates",q.rateMinus],
 ["Model B source rates",q.ratePlus],
-["Rate construction",q.rateConstruction],
-["Lag-one costs: A, B",q.lag1Cost],
-["Lag-two costs: A, B",q.lag2Cost],
+["Construction of the rate pair",q.rateConstruction],
+["Increment costs at lag one (A, B)",q.lag1Cost],
+["Increment costs at lag two (A, B)",q.lag2Cost],
 ["Covariance residual",q.covarianceResidual],
 ["Rate-difference residual",q.rateDifferenceResidual],
 ["Spatial cancellation residual",q.spatialResidual],
@@ -1937,17 +1955,19 @@ rows([
 ]);
 let explanation;
 if(q.status==="outside"){
-explanation="The two covariances still match, but hiding this change would take more disturbance than the budget allows.";
+explanation="The constructed models have the same covariance. However, the least budget required to preserve the recording law exceeds M.";
 }else if(q.status==="near"){
-explanation="This change is so close to the boundary that rounding could decide it either way.";
+explanation="The budget ratio lies within the numerical tolerance of unity. Rounding prevents a definite decision.";
 }else if(q.status==="identified"){
-explanation="The references cover the whole field response, so any change in the two rates would show in the recordings.";
+explanation="The summed field response lies in the span of the reference responses. The joint law of the readings therefore determines both rates.";
+}else if(q.s===0&&q.t===0){
+explanation="The two rate vectors coincide. The construction requires no disturbance increments.";
 }else if(q.s===0&&q.t!==0){
-explanation="The two models swap the rates and keep the total. Their recordings follow the same law, so the data cannot say which source diffuses faster.";
+explanation="Interchanging the two rates reverses their order whilst leaving their sum unchanged. Both models give the same joint law, which therefore cannot determine which source diffuses faster.";
 }else{
-explanation="The disturbance can make up for this change, so both sets of rates give the same recording law.";
+explanation="The disturbance covariance offsets the change in source covariance. The two Gaussian models therefore give the same joint law.";
 }
-if(residual>1e-9)explanation+=" Some residuals are larger than usual. Check them in the table before relying on this result.";
+if(residual>1e-9)explanation+=" At least one residual exceeds 10⁻⁹. The table gives the individual residuals.";
 setText("interpretation",explanation);
 }
 // Equation (7.4). The total has dual norm kρ²/(k+(k−1)ρ²).
@@ -1957,14 +1977,14 @@ const trace=q.kernel.reduce((s,r,i)=>s+r[i],0);
 const excess=[p.covError*dual/(2*trace),2*p.covError*dual/q.vStar];
 const width=q.rateUnit*dual;
 q.calibratedTotal={exact:width,tolerance:p.covError,increaseBounds:excess};
-setText("errorBounds","Exact width "+brief(width)+"   ·   Increase between "+brief(excess[0])+" and "+brief(excess[1])+".");
+setText("errorBounds","At δ = 0 the width is "+brief(width)+"."+(p.covError>0?" At the selected tolerance the increase lies between "+brief(excess[0])+" and "+brief(excess[1])+".":" The increase is zero."));
 const f=q.temporal;
 const missing=p.frames===3&&f.reason==="face"&&f.joint<=24;
-let detail=missing?(p.covError>0?"With unknown readout, the selected point is feasible at this tolerance. The minimum required level variance grows as 1/δ when δ tends to zero.":"With unknown readout, the point is excluded at zero error and feasible at every positive tolerance."):"";
+let detail=missing?(p.covError>0?"With unknown readout covariance, the selected point is feasible at this tolerance. For this fixed point the infimum of the required level variance grows in proportion to 1/δ as δ tends to zero.":"With unknown readout covariance, the selected point is excluded at zero tolerance. Every positive tolerance admits it."):"";
 if(p.frames===3&&!q.whiteKernel){
 const ratios=[7/f.factor,6/f.factor];
 q.unknownToCalibrated={total:ratios[0],balanced:ratios[1]};
-detail+=(detail?" ":"")+"Unknown-to-calibrated width ratios for three frames are "+brief(ratios[0])+" for the total and "+brief(ratios[1])+" for balanced contrasts.";
+detail+=(detail?" ":"")+"For three frames at δ = 0, the ratio of uncalibrated to calibrated width is "+brief(ratios[0])+" for the total and "+brief(ratios[1])+" for balanced contrasts.";
 }
 setText("faceNote",detail);
 }
@@ -1973,12 +1993,12 @@ const t=$("tilt").valueAsNumber,a=$("gain").valueAsNumber;
 const first=t*t/(1+t*t),second=t*t/(1+2*t*t),squared=a*a;
 const leading=Math.abs(a-1)/Math.hypot(1,a);
 setText("tiltLabel",brief(t));setText("gainLabel",brief(a));
-setText("designResult","Squared mismatch after the first choice is "+brief(first)+", after two greedy choices "+brief(second)+" and after the optimal pair 0.");
-let gainText="At fixed gains (1, "+brief(a)+") and small positive mismatch, the width of D₁ + "+fmt(squared)+" D₂ is asymptotic to αₐ ρ². ";
-if(a===0)gainText="At gains (1, 0), the first rate has width αₐ ρ². The second rate remains blind to the invariant and has width αₐ, even at complete coverage.";
-else if(a===1)gainText+="The two gain combinations coincide.";
-else gainText+="For D₁ + "+brief(a)+" D₂ the leading width is "+brief(leading)+" βₐ ρ.";
-setText("gainResult",gainText+" Here ρ denotes the weighted mismatch and αₐ and βₐ are finite axial and diagonal scales.");
+setText("designResult","At each step the greedy rule selects the reference that gives the greatest reduction in mismatch. The squared mismatch is "+brief(first)+" after the first choice and "+brief(second)+" after the second. The optimal pair gives zero mismatch.");
+let gainText="For fixed gains (1, "+brief(a)+"), the width of D₁ + "+fmt(squared)+" D₂ is asymptotic to αₐ ρ² as ρ tends to zero. ";
+if(a===0)gainText="For gains (1, 0), the width of D₁ is αₐ ρ². The second rate contributes nothing to the invariant. Its width remains αₐ even at complete coverage.";
+else if(a===1)gainText="For equal unit gains, the two weighted sums both reduce to D₁ + D₂. Its width is asymptotic to αₐ ρ² as ρ tends to zero.";
+else gainText+="For the sum weighted by the gains themselves, D₁ + "+brief(a)+" D₂, the leading term is "+brief(leading)+" βₐ ρ.";
+setText("gainResult",gainText+" Here ρ denotes the weighted mismatch, whilst αₐ and βₐ denote the finite axial and diagonal scales, respectively.");
 if(q&&page===4)q.paperExamples={tilt:t,greedySquared:second,optimalSquared:0,gains:[1,a],varianceWeights:[1,squared],linearCoefficient:a===0||a===1?null:leading,unbalancedWidthInMu:9*(Math.sqrt(110721)-119)/31};
 }
 $("tilt").oninput=showDesign;
@@ -1989,46 +2009,51 @@ const f=q.temporal;
 let tone="";
 if(q.uncalibrated==="excluded")tone="bad";
 else if(["near","undecided"].includes(q.uncalibrated)||q.calibrated==="near"||q.pairWarning)tone="warn";
-const plain={inside:"feasible",boundary:"feasible, exactly on the boundary",outside:"excluded",identified:"feasible",matchedOutside:"excluded",feasible:"feasible",excluded:"excluded",near:"too close to call",undecided:"not settled by these bounds",whiteFeasible:"feasible"};
-verdict("Readout known: "+plain[q.calibrated]+". Readout unknown: "+plain[q.uncalibrated]+".",tone);
-chart("A","Signed spatial spectrum",bars(q.eigenvalues),"Teal is positive, copper is negative.");
+const plain={inside:"admissible",boundary:"admissible on the boundary",outside:"excluded",identified:"admissible",matchedOutside:"excluded",feasible:"admissible",excluded:"excluded",near:"undecided within numerical tolerance",undecided:"undecided by the bounds",whiteFeasible:"admissible"};
+const known=plain[q.calibrated],unknown=plain[q.uncalibrated];
+const decision=known===unknown?"The change is "+known+" under both readout conventions.":
+  "With known readout covariance the change is "+known+", whilst with unknown covariance it is "+unknown+".";
+verdict(decision,tone);
+if(page===3&&q.whiteKernel)setText("description","For a white kernel the source and readout covariances have the same temporal form. Their sum determines the recorded variance in the construction below.");
+else if(page===3&&q.rho===0)setText("description","The summed field response lies in the span of the reference responses. For this kernel only the zero change is admissible.");
+chart("A","Eigenvalues of the spatial matrix",bars(q.eigenvalues),q.rho===0?"At complete coverage the test uses the summed response directly.":"Teal denotes positive eigenvalues and copper denotes negative eigenvalues.");
 if(page===2){
-chart("B","Physical rate changes",bars(q.rateChange),"One bar for each source.");
+chart("B","Rate changes in physical units",bars(q.rateChange),"Each bar gives the change in one source rate.");
 }else{
-const cap=q.whiteKernel?"Uncalibrated changes are unrestricted.":q.rho===0?"Only the zero change can be hidden for this kernel.":p.frames===3?(p.kernelKind==="ar1"?"The shaded polygon includes the entire right edge for stationary AR(1).":"At X = 7 the dashed edge is excluded except at Y = 0."):"The shaded area is an outer bound from the first three frames.";
-chart("B","Temporal spectral demands",temporalRegion(),cap);
+const cap=q.whiteKernel?"With unknown readout covariance the white kernel admits every rate change.":q.rho===0?"Complete reference coverage admits only the zero change for this kernel.":p.frames===3?(p.kernelKind==="ar1"?"For stationary AR(1) records with positive correlation the entire edge at X = 7 is admissible.":"At X = 7 only the point with Y = 0 is admissible."):"The shaded region gives an outer bound from the first three frames.";
+chart("B","Scaled spectral masses",temporalRegion(),cap);
 }
 rows([
 ["Number of sources",q.sourceCount],
 ["Reference mismatch ρ",q.rho],
 ["Temporal kernel",q.kernelKind],
-["Normalised changes",q.scaledChange],
-["Physical changes",q.rateChange],
-["Lag-one unit variance",q.v1],
-["Unit-source variance v*",q.vStar],
+["Normalised rate changes x",q.scaledChange],
+["Rate changes d in physical units",q.rateChange],
+["Lag-one variance at unit rate (v₁)",q.v1],
+["Largest increment variance at unit rate (v*)",q.vStar],
 ["Positive spectral mass",q.positiveSum],
 ["Negative spectral mass",q.negativeSum],
-["Calibrated gauge",q.gauge],
+["Calibrated budget ratio",q.gauge],
 ["Minimum calibrated budget",q.calibrated==="matchedOutside"?"No finite budget":q.minimumBudget],
-["Calibrated radial multiplier",q.radialKind==="unbounded"?"Unbounded":q.radialKind==="overflow"?"Beyond range":q.radius],
+["Limiting scale factor under calibration",q.radialKind==="unbounded"?"Unbounded":q.radialKind==="overflow"?"Outside the numerical range":q.radius],
 ["Boundary tolerance",q.tolerance],
-["Unknown-readout decision",q.uncalibrated],
-["Decision code",f.reason],
+["Decision without calibration",q.uncalibrated],
+["Basis of the decision",f.reason],
 ["Temporal factor",f.factor],
-["Larger temporal demand X",f.X],
-["Smaller temporal demand Y",f.Y],
-["Shared demand 3X + Y",f.joint],
-["Temporal radial bound",f.upper],
-["Temporal radial supremum",f.supremum],
-["Attainment",f.attainment]
+["Larger scaled mass X",f.X],
+["Smaller scaled mass Y",f.Y],
+["Joint constraint value 3X + Y",f.joint],
+["Upper bound on the scale factor",f.upper],
+["Supremum of the scale factor",f.supremum],
+["Attainment of the supremum",f.attainment]
 ]);
 if(q.witness&&q.witness.rateMinus){
 const w=q.witness;
 rows([
-["Calibrated source rates A",w.rateMinus],
-["Calibrated source rates B",w.ratePlus],
-["Calibrated lag-one costs",w.lag1Cost],
-["Calibrated lag-two costs",w.lag2Cost],
+["Source rates in calibrated model A",w.rateMinus],
+["Source rates in calibrated model B",w.ratePlus],
+["Calibrated costs at lag one (A, B)",w.lag1Cost],
+["Calibrated costs at lag two (A, B)",w.lag2Cost],
 ["Edge covariance residual",w.relativeResidual],
 ["Rate residual",w.rateDifferenceResidual],
 ["Spatial residual",w.spatialResidual]
@@ -2037,60 +2062,60 @@ rows([
 if(q.temporalWitness&&q.temporalWitness.rateMinus){
 const w=q.temporalWitness;
 rows([
-["Temporal source rates A",w.rateMinus],
-["Temporal source rates B",w.ratePlus],
-["Temporal lag-one costs",w.lag1Cost],
-["Temporal lag-two costs",w.lag2Cost],
-["Temporal budget ratio",w.budgetRatio],
-["Positive temporal residual",w.positiveTemporalResidual],
-["Negative temporal residual",w.negativeTemporalResidual],
+["Source rates in uncalibrated model A",w.rateMinus],
+["Source rates in uncalibrated model B",w.ratePlus],
+["Uncalibrated costs at lag one (A, B)",w.lag1Cost],
+["Uncalibrated costs at lag two (A, B)",w.lag2Cost],
+["Uncalibrated construction budget ratio",w.budgetRatio],
+["Temporal residual for the positive mass",w.positiveTemporalResidual],
+["Temporal residual for the negative mass",w.negativeTemporalResidual],
 ["Maximum factor residual",w.maximumFactorResidual],
-["Temporal diagnostics",w.diagnosticsPass?"Within diagnostic tolerance":"Inspect numerical factors"]
+["Temporal diagnostics",w.diagnosticsPass?"Within diagnostic tolerance":"Check the numerical factors"]
 ]);
 }
 if(q.whiteWitness&&q.whiteWitness.rateMinus){
 const w=q.whiteWitness;
 rows([
-["White-source variances A",w.rateMinus],
-["White-readout variances A",w.readoutMinus],
-["White-source variances B",w.ratePlus],
-["White-readout variances B",w.readoutPlus],
+["White source variances in model A",w.rateMinus],
+["Readout variances in model A",w.readoutMinus],
+["White source variances in model B",w.ratePlus],
+["Readout variances in model B",w.readoutPlus],
 ["Common recorded variances",w.commonDiagonal],
 ["Disturbance costs",w.disturbanceCost]
 ]);
 }
 const explanations={
-white:"With a white kernel, unknown readout noise can absorb any change in the rates, even when the references cover the whole field response.",
-zero:"No change, so nothing to hide.",
-matched:"The references cover the whole field response, so this change would show in the recordings.",
-cap:"The larger demand X is above 7, so it breaks the budget on its own.",
-joint:"X alone is within its limit, but the two demands together are not: 3X + Y is above 24.",
-face:"X is exactly 7 and Y is not zero. That edge of the region is excluded.",
-overlap:"With four or more frames, overlapping windows rule out the boundary itself.",
-near:"This change is so close to the boundary that rounding could decide it either way.",
-threeBrownian:"This change could stay hidden over three Brownian frames if the readout covariance is unknown.",
-threeFBM:"The two temporal demands admit a full three-frame fractional Brownian record with unknown readout covariance.",
-threeAR:"This change could stay hidden over three AR(1) frames if the readout covariance is unknown.",
-calibrated:"This change could stay hidden even if the readout covariance were known, so it can when it is unknown.",
-fullExposure:"A construction that works at every exposure can hide this change.",
-sdp:"The bounds on this page cannot settle this case. That would take the full feasibility calculation for all the frames."
+white:"For a white source kernel, a change in the unknown readout covariance can offset every change in source rates, even at complete reference coverage.",
+zero:"The rate vectors coincide. Both readout conventions admit the zero change.",
+matched:"The summed field response lies in the span of the reference responses. For this kernel the proposed change would alter the joint law of the readings.",
+cap:"The larger scaled mass X exceeds its upper bound of 7.",
+joint:"The value of 3X + Y exceeds the joint limit of 24.",
+face:"Here X = 7 and Y is positive. The increment covariances at this point admit no extension to the full record that preserves the joint law.",
+overlap:"Successive triples share frames. For four or more Brownian frames this overlap excludes the selected boundary point.",
+near:"Rounding prevents a definite decision within the specified numerical tolerance.",
+threeBrownian:"For three Brownian frames the proposed change preserves the joint law for a suitable choice of readout covariances.",
+threeFBM:"For three fractional Brownian frames both scaled masses satisfy the conditions for a common recording law with unknown readout covariance.",
+threeAR:"For three stationary AR(1) frames the proposed change preserves the joint law for a suitable choice of readout covariances.",
+calibrated:"The change is admissible with a fixed readout covariance. Allowing the covariance to vary therefore preserves admissibility.",
+fullExposure:"The Brownian construction admits this change throughout the permitted range of exposure durations.",
+sdp:"The bounds leave this case undecided. The semidefinite feasibility test must then cover the full record."
 };
-let explanation=explanations[f.reason]||"Inspect the temporal calculation.";
+let explanation=explanations[f.reason]||"The table gives the temporal feasibility conditions.";
 if(q.pairWarning)explanation+=" "+q.pairWarning;
-if(f.attainment==="notAttained")explanation+=" Changes of this shape are feasible right up to the limit, but not at it.";
-if(f.attainment==="uncertain")explanation+=" Whether the limit itself is feasible is too close to call.";
+if(f.attainment==="notAttained")explanation+=" Along this direction admissible changes approach the supremum without attaining it.";
+if(f.attainment==="uncertain")explanation+=" The calculation leaves attainment of the supremum undecided within the numerical tolerance.";
 setText("interpretation",explanation);
 rayScale=0;
 if(page===2&&q.rho>0&&finite(q.radius)&&q.radius>0){
 rayScale=q.radius;
-setText("ray","Move to calibrated boundary");
+setText("ray","Scale to the calibrated boundary");
 }else if(page===3&&p.frames===3&&q.rho>0&&finite(f.supremum)&&f.supremum>0){
 if(f.attainment==="attained"){
 rayScale=f.supremum;
-setText("ray","Move to temporal boundary");
+setText("ray","Scale to the temporal boundary");
 }else if(["notAttained","uncertain"].includes(f.attainment)){
 rayScale=0.999*f.supremum;
-setText("ray","Approach 99.9% of supremum");
+setText("ray","Scale to 99.9% of the supremum");
 }
 }
 $("ray").hidden=!(finite(rayScale)&&rayScale>0);
@@ -2106,14 +2131,14 @@ row("Increment budget M",p.budget);
 row("Frames N",p.frames);
 row("Rate unit",q.rateUnit);
 if(p.kernelKind==="brownian"){
-row("Sampling spacing Δ",p.spacing);
+row("Sampling interval Δ",p.spacing);
 row("Exposure fraction τ / Δ",p.exposureFraction);
 }else if(p.kernelKind==="ar1"){
 row("AR(1) correlation b",p.correlation);
 }
 if(p.kernelKind==="fbm"){
 row("Hurst exponent H",p.hurst);
-row("Sampling spacing Δ",p.spacing);
+row("Sampling interval Δ",p.spacing);
 }
 $("errorCard").hidden=page!==3||p.rho===0;
 $("designCard").hidden=page!==4;
@@ -2236,7 +2261,7 @@ try{
 const raw=requestData.physicalChange||requestData.change;
 const values=raw.map(v=>{
 const y=v*rayScale;
-if(!finite(y)||(v!==0&&y===0))throw new Error("Radial scaling exceeds representable numerical range.");
+if(!finite(y)||(v!==0&&y===0))throw new Error("The rescaled rate change lies outside the numerical range.");
 return y;
 });
 $("vector").value=values.map(String).join(", ");
@@ -2277,7 +2302,7 @@ const local=point.matrixTransform(matrix.inverse());
 const fs=(124-local.y)/axisMap.wy;
 const ft=(local.x-210)/axisMap.wx;
 if(!finite(fs)||!finite(ft)||Math.abs(fs)>1.3||Math.abs(ft)>1.3){
-message("That point is outside the range of the chart. Click closer to the centre.",true);
+message("The point lies outside the selectable range. Select a point nearer the origin.",true);
 return;
 }
 put("fractionS",fs);
@@ -2307,7 +2332,7 @@ if(q&&requestData)send("export");
 $("test").onclick=()=>send("selftest");
 function connect(){
 bridge={Data:null};
-setText("engine","Computed locally · MATLAB 1.0.2 port with additional browser calculations");
+setText("engine","Local browser implementation with extensions to the MATLAB 1.0.2 calculations");
 update();
 }
 sync();
